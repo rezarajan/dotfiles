@@ -1,5 +1,9 @@
 source /usr/share/cachyos-fish-config/cachyos-config.fish
 
+# cachyos aliases tb to termbin (nc termbin.com 9999); drop it so the `tb`
+# command is free to use.
+functions -e tb
+
 # overwrite greeting: fastfetch with a gruvbox color wave over the logo
 # (must come after the cachyos source above, which defines its own).
 # Only in ghostty — IDE/embedded terminals get a bare, instant prompt.
