@@ -42,6 +42,7 @@
         pkgs.gh
         # pkgs.glow
         pkgs.herdr
+        pkgs.hopper
         pkgs.hugo
         pkgs.jujutsu
         pkgs.k9s
@@ -64,9 +65,8 @@
         pkgs.postgresql_18
         pkgs.ripgrep
         # pkgs.tailscale
-        pkgs.opentofu
         pkgs.tree-sitter
-        pkgs.teleport
+        pkgs.taskbook
         pkgs.uv
         pkgs.vhs
       ];
@@ -82,7 +82,7 @@
         # pkgs.yt-dlp
       ];
     in
-      # Wraps graphical packages with nixGL for non-NixOS systems
+      # Wraps graphical packages with xnixGL for non-NixOS systems
       (map config.lib.nixGL.wrap graphical-pkgs) ++ dev-tools ++ personal;
 
   # programs.mpv = {

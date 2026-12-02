@@ -15,9 +15,12 @@
     nixgl = {
       url = "github:nix-community/nixGL/pull/187/head";
     };
+    taskbook-sh = {
+      url = "github:taskbook-sh/taskbook";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, nixgl, ... }:
+  outputs = { nixpkgs, home-manager, nixgl, taskbook-sh, ... }:
     let
       system = "x86_64-linux"; # 🔧 change if needed
       pkgs = import nixpkgs {
@@ -57,6 +60,7 @@
         overlays = [
           (final: prev: {
           })
+          taskbook-sh.overlays.default
         ];
       };
     in {
