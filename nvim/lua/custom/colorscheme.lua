@@ -35,6 +35,17 @@ M.plugins = {
     lazy = true,
   },
   {
+    -- one colorscheme, light/dark follows 'background'
+    'sainnhe/everforest',
+    name = 'everforest',
+    priority = 1000,
+    lazy = true,
+    init = function()
+      vim.g.everforest_background = 'medium' -- matches ghostty "Med" + the desktop theme
+      vim.g.everforest_better_performance = 1
+    end,
+  },
+  {
     'rose-pine/neovim',
     name = 'rose-pine',
     config = function() require('catppuccin').setup {} end,
