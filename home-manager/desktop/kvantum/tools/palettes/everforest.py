@@ -16,61 +16,61 @@ aqua) rather than the foreground.
 """
 from . import gruvbox_dragon as _ref
 
-THEME = dict(
-    title="Everforest",
-    kvantum=("EverforestDark", "Everforest"),
-    scheme=("Everforest", "EverforestLight"),
-    gtk=("Everforest", "Everforest-Light"),
-    cursors=("Everforest-Cursors", "Everforest-Cursors-Light"),
+THEME = {
+    "title": "Everforest",
+    "kvantum": ("EverforestDark", "Everforest"),
+    "scheme": ("Everforest", "EverforestLight"),
+    "gtk": ("Everforest", "Everforest-Light"),
+    "cursors": ("Everforest-Cursors", "Everforest-Cursors-Light"),
     # Papirus folder overlay built by kde.nix (see rose_pine.py)
-    icons=("Everforest-Papirus-Dark", "Everforest-Papirus-Light"),
-    plasma=("everforest-acrylic", "Everforest Acrylic"),
-    lnf=("everforest", "everforest-light"),
-    lnf_names=("Everforest Dark", "Everforest Light"),
-)
+    "icons": ("Everforest-Papirus-Dark", "Everforest-Papirus-Light"),
+    "plasma": ("everforest-acrylic", "Everforest Acrylic"),
+    "lnf": ("everforest", "everforest-light"),
+    "lnf_names": ("Everforest Dark", "Everforest Light"),
+}
 
 # ---------------------------------------------------------------- base hex
-DK = dict(
-    bg_deep="#1e2326", bg_dim="#232a2e", bg0="#2d353b", bg1="#343f44",
-    bg2="#3d484d", bg3="#475258", bg4="#4f585e", bg5="#56635f",
-    fg="#d3c6aa", grey0="#7a8478", grey1="#859289", grey2="#9da9a0",
-    red="#e67e80", orange="#e69875", yellow="#dbbc7f", green="#a7c080",
-    aqua="#83c092", blue="#7fbbb3", purple="#d699b6",
-)
-LT = dict(
-    bg_dim="#efebd4", bg_hard="#fffbef", bg0="#fdf6e3", bg1="#f4f0d9",
-    bg3="#e6e2cc", bg4="#e0dcc7", bg5="#bdc3af",
-    fg="#5c6a72", grey0="#a6b0a0", grey1="#939f91", grey2="#829181",
-    red="#f85552", orange="#f57d26", yellow="#dfa000", green="#8da101",
-    aqua="#35a77c", blue="#3a94c5", purple="#df69ba",
-)
+DK = {
+    "bg_deep": "#1e2326", "bg_dim": "#232a2e", "bg0": "#2d353b", "bg1": "#343f44",
+    "bg2": "#3d484d", "bg3": "#475258", "bg4": "#4f585e", "bg5": "#56635f",
+    "fg": "#d3c6aa", "grey0": "#7a8478", "grey1": "#859289", "grey2": "#9da9a0",
+    "red": "#e67e80", "orange": "#e69875", "yellow": "#dbbc7f", "green": "#a7c080",
+    "aqua": "#83c092", "blue": "#7fbbb3", "purple": "#d699b6",
+}
+LT = {
+    "bg_dim": "#efebd4", "bg_hard": "#fffbef", "bg0": "#fdf6e3", "bg1": "#f4f0d9",
+    "bg3": "#e6e2cc", "bg4": "#e0dcc7", "bg5": "#bdc3af",
+    "fg": "#5c6a72", "grey0": "#a6b0a0", "grey1": "#939f91", "grey2": "#829181",
+    "red": "#f85552", "orange": "#f57d26", "yellow": "#dfa000", "green": "#8da101",
+    "aqua": "#35a77c", "blue": "#3a94c5", "purple": "#df69ba",
+}
 
 # Roles, not names — see rose_pine.py: "dark*" are dark surfaces, "light*"
 # light surfaces, "*_faded" the light-variant accents; kvantum_seed.py maps
 # every reference color onto the slot of the same name.
-G = dict(
-    dragon_bg=DK["bg_dim"],
-    dark0_hard=DK["bg0"], dark0=DK["bg1"], dark1=DK["bg3"],
-    dark_deep=DK["bg_deep"],
-    light0_hard=LT["bg_hard"], light0=LT["bg0"], light0_soft=LT["bg1"],
-    light1=DK["fg"], light2=LT["bg4"], light3=LT["bg5"],
-    gray=LT["grey1"], gray_alt=DK["grey1"], wm_gray=DK["grey0"],
-    teal_inactive=DK["grey2"],
-    aqua=DK["green"], aqua_bright=DK["aqua"], aqua_faded=LT["aqua"],
-    blue_bright=DK["blue"], blue=LT["blue"], blue_faded=LT["blue"],
-    green_bright=DK["green"], green_faded=LT["green"],
-    red_kde=DK["red"], red_faded=LT["red"],
-    orange_kde=DK["orange"], orange_faded=LT["orange"],
-    green_kde=DK["green"], purple_faded=LT["purple"], pink=DK["purple"],
-    yellow_bright=DK["yellow"], yellow_faded=LT["yellow"],
-    sel_link=DK["yellow"], sel_active=LT["bg_hard"], sel_visited=DK["grey2"],
-    white="#ffffff", black="#000000",
-)
+G = {
+    "dragon_bg": DK["bg_dim"],
+    "dark0_hard": DK["bg0"], "dark0": DK["bg1"], "dark1": DK["bg3"],
+    "dark_deep": DK["bg_deep"],
+    "light0_hard": LT["bg_hard"], "light0": LT["bg0"], "light0_soft": LT["bg1"],
+    "light1": DK["fg"], "light2": LT["bg4"], "light3": LT["bg5"],
+    "gray": LT["grey1"], "gray_alt": DK["grey1"], "wm_gray": DK["grey0"],
+    "teal_inactive": DK["grey2"],
+    "aqua": DK["green"], "aqua_bright": DK["aqua"], "aqua_faded": LT["aqua"],
+    "blue_bright": DK["blue"], "blue": LT["blue"], "blue_faded": LT["blue"],
+    "green_bright": DK["green"], "green_faded": LT["green"],
+    "red_kde": DK["red"], "red_faded": LT["red"],
+    "orange_kde": DK["orange"], "orange_faded": LT["orange"],
+    "green_kde": DK["green"], "purple_faded": LT["purple"], "pink": DK["purple"],
+    "yellow_bright": DK["yellow"], "yellow_faded": LT["yellow"],
+    "sel_link": DK["yellow"], "sel_active": LT["bg_hard"], "sel_visited": DK["grey2"],
+    "white": "#ffffff", "black": "#000000",
+}
 
 # Papirus folder recolor: body, back flap, emblem tone (green, like the accent)
-THEME["papirus_folders"] = dict(
-    front=DK["green"], back=LT["green"], glyph=DK["bg0"],
-)
+THEME["papirus_folders"] = {
+    "front": DK["green"], "back": LT["green"], "glyph": DK["bg0"],
+}
 
 # text on an accent fill, both variants (see module docstring)
 ON_ACCENT = DK["bg0"]
@@ -82,21 +82,21 @@ DISABLED_ALPHA_LIGHT = _ref.DISABLED_ALPHA_LIGHT
 
 rgb = _ref.rgb
 
-DARK = dict(
-    colors=dict(
-        bg=DK["bg_dim"],
-        fg=DK["fg"],
-        fg_bright=LT["bg0"],
-        accent=DK["green"],
-        field=DK["bg0"],
-        popup=DK["bg0"],
-        press=G["black"],
-        tab_active=DK["fg"],
-        handle=DK["fg"],
-        handle_hover=LT["bg0"],
-        ring=G["black"],
-    ),
-    qt={
+DARK = {
+    "colors": {
+        "bg": DK["bg_dim"],
+        "fg": DK["fg"],
+        "fg_bright": LT["bg0"],
+        "accent": DK["green"],
+        "field": DK["bg0"],
+        "popup": DK["bg0"],
+        "press": G["black"],
+        "tab_active": DK["fg"],
+        "handle": DK["fg"],
+        "handle_hover": LT["bg0"],
+        "ring": G["black"],
+    },
+    "qt": {
         "window.color": DK["bg_dim"], "base.color": DK["bg_dim"],
         "alt.base.color": DK["bg0"], "button.color": DK["bg1"],
         "light.color": DK["bg3"], "mid.light.color": DK["bg1"],
@@ -109,34 +109,34 @@ DARK = dict(
         "link.color": DK["blue"], "link.visited.color": DK["purple"],
         "progress.indicator.text.color": DK["fg"],
     },
-    scheme=dict(
-        name="Everforest Dark", id="EverforestColors",
-        bg_alt=DK["bg1"],
-        fg_active=DK["green"], fg_inactive=DK["grey2"],
-        link=DK["blue"], visited=DK["purple"],
-        negative=DK["red"], neutral=DK["orange"], positive=DK["green"],
-        accent_hover=DK["aqua"],
-        selection_fg=ON_ACCENT, selection_alt=DK["aqua"],
-        wm_inactive_fg=DK["grey0"], wm_inactive_blend=DK["bg3"],
-    ),
-    a=_ref.DARK["a"],
-)
+    "scheme": {
+        "name": "Everforest Dark", "id": "EverforestColors",
+        "bg_alt": DK["bg1"],
+        "fg_active": DK["green"], "fg_inactive": DK["grey2"],
+        "link": DK["blue"], "visited": DK["purple"],
+        "negative": DK["red"], "neutral": DK["orange"], "positive": DK["green"],
+        "accent_hover": DK["aqua"],
+        "selection_fg": ON_ACCENT, "selection_alt": DK["aqua"],
+        "wm_inactive_fg": DK["grey0"], "wm_inactive_blend": DK["bg3"],
+    },
+    "a": _ref.DARK["a"],
+}
 
-LIGHT = dict(
-    colors=dict(
-        bg=LT["bg0"],
-        fg=LT["fg"],
-        fg_bright=LT["fg"],
-        accent=LT["aqua"],
-        field=LT["bg_hard"],
-        popup=LT["bg0"],
-        press=LT["fg"],
-        tab_active=LT["bg_hard"],
-        handle=LT["bg_hard"],
-        handle_hover=LT["bg_hard"],
-        ring=LT["fg"],
-    ),
-    qt={
+LIGHT = {
+    "colors": {
+        "bg": LT["bg0"],
+        "fg": LT["fg"],
+        "fg_bright": LT["fg"],
+        "accent": LT["aqua"],
+        "field": LT["bg_hard"],
+        "popup": LT["bg0"],
+        "press": LT["fg"],
+        "tab_active": LT["bg_hard"],
+        "handle": LT["bg_hard"],
+        "handle_hover": LT["bg_hard"],
+        "ring": LT["fg"],
+    },
+    "qt": {
         "window.color": LT["bg0"], "base.color": LT["bg0"],
         "alt.base.color": LT["bg1"], "button.color": LT["bg3"],
         "light.color": LT["bg_hard"], "mid.light.color": LT["bg1"],
@@ -149,18 +149,18 @@ LIGHT = dict(
         "link.color": LT["blue"], "link.visited.color": LT["purple"],
         "progress.indicator.text.color": LT["fg"],
     },
-    scheme=dict(
-        name="Everforest Light", id="EverforestColorsLight",
-        bg_alt=LT["bg3"],
-        fg_active=LT["aqua"], fg_inactive=LT["grey2"],
-        link=LT["blue"], visited=LT["purple"],
-        negative=LT["red"], neutral=LT["orange"], positive=LT["green"],
-        accent_hover=LT["blue"],
-        selection_fg=ON_ACCENT, selection_alt=LT["blue"],
-        wm_inactive_fg=LT["grey1"], wm_inactive_blend=LT["bg4"],
-    ),
-    a=_ref.LIGHT["a"],
-)
+    "scheme": {
+        "name": "Everforest Light", "id": "EverforestColorsLight",
+        "bg_alt": LT["bg3"],
+        "fg_active": LT["aqua"], "fg_inactive": LT["grey2"],
+        "link": LT["blue"], "visited": LT["purple"],
+        "negative": LT["red"], "neutral": LT["orange"], "positive": LT["green"],
+        "accent_hover": LT["blue"],
+        "selection_fg": ON_ACCENT, "selection_alt": LT["blue"],
+        "wm_inactive_fg": LT["grey1"], "wm_inactive_blend": LT["bg4"],
+    },
+    "a": _ref.LIGHT["a"],
+}
 
 METRICS = _ref.METRICS
 PLASMA = _ref.PLASMA
