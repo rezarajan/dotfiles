@@ -1,5 +1,7 @@
 # theme = light:Gruvbox Material Light,dark:Gruvbox Material Dark
-theme = dark:Rose Pine,light:Rose Pine Dawn
+# theme = dark:Rose Pine,light:Rose Pine Dawn
+# Everforest (medium contrast; matches dotfiles.kde.theme = "everforest"):
+theme = dark:Everforest Dark Med,light:Everforest Light Med
 # theme = Gruvbox Material Dark
 
 # ------------------------------------------------------------
