@@ -71,10 +71,11 @@
   # wayland.windowManager.hyprland.enable = true;
 
   # KDE desktop theme the Plasma light/dark toggle switches between:
-  #   "gruvbox-dragon" (Gruvbox Dragon / Light) or "rose-pine" (Rosé Pine / Dawn).
+  #   "gruvbox-dragon" (Gruvbox Dragon / Light), "rose-pine" (Rosé Pine / Dawn)
+  #   or "everforest" (Everforest Dark / Light).
   # Every theme stays installed (System Settings → Global Theme lists them);
   # changing this applies the new one on the next switch, keeping the mode.
-  dotfiles.kde.theme = "rose-pine";
+  dotfiles.kde.theme = "everforest";
 
   dotfiles.hyprland.enable = false;
   dotfiles.hyprland.packages = false;

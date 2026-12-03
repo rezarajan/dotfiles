@@ -26,7 +26,7 @@ import importlib
 import os
 
 ACTIVE_PALETTE = "gruvbox_dragon"
-PALETTES = ("gruvbox_dragon", "rose_pine")
+PALETTES = ("gruvbox_dragon", "rose_pine", "everforest")
 
 NAME = os.environ.get("PALETTE") or ACTIVE_PALETTE
 if NAME not in PALETTES:

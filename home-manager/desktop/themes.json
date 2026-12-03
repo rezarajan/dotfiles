@@ -73,5 +73,45 @@
       "back": "#286983",
       "glyph": "#191724"
     }
+  },
+  "everforest": {
+    "title": "Everforest",
+    "kvantum": [
+      "EverforestDark",
+      "Everforest"
+    ],
+    "scheme": [
+      "Everforest",
+      "EverforestLight"
+    ],
+    "gtk": [
+      "Everforest",
+      "Everforest-Light"
+    ],
+    "cursors": [
+      "Everforest-Cursors",
+      "Everforest-Cursors-Light"
+    ],
+    "icons": [
+      "Everforest-Papirus-Dark",
+      "Everforest-Papirus-Light"
+    ],
+    "plasma": [
+      "everforest-acrylic",
+      "Everforest Acrylic"
+    ],
+    "lnf": [
+      "everforest",
+      "everforest-light"
+    ],
+    "lnf_names": [
+      "Everforest Dark",
+      "Everforest Light"
+    ],
+    "papirus_folders": {
+      "front": "#a7c080",
+      "back": "#8da101",
+      "glyph": "#2d353b"
+    }
   }
 }

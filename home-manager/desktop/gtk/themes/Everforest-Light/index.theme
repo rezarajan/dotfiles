@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Everforest-Light
+Comment=Everforest acrylic (light), generated from palette.py
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Everforest-Light
+MetacityTheme=Everforest-Light
+IconTheme=Everforest-Papirus-Light
+CursorTheme=breeze_cursors

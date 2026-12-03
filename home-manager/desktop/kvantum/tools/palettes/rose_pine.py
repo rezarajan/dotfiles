@@ -16,7 +16,7 @@ THEME = dict(
     kvantum=("RosePineDark", "RosePine"),
     scheme=("RosePine", "RosePineDawn"),
     gtk=("Rose-Pine", "Rose-Pine-Dawn"),
-    cursors=("Rose-Pine-Cursors", "Rose-Pine-Cursors-Dawn"),
+cursors=("Rose-Pine-Cursors", "Rose-Pine-Cursors-Dawn"),
     # Papirus overlays built by kde-gruvbox.nix: current Papirus app icons
     # (the 2022 oomox rose-pine-icon-theme lacked ghostty, zed, lutris...)
     # with the folder art recolored to `papirus_folders` below

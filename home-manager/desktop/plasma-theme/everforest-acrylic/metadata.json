@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "rezarajan@gmail.com",
+                "Name": "cascadura"
+            }
+        ],
+        "Category": "",
+        "Description": "Everforest acrylic Plasma style \u2014 follows the system color scheme",
+        "Id": "everforest-acrylic",
+        "License": "LGPL",
+        "Name": "Everforest Acrylic",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

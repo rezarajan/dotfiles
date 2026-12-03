@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 
-# Custom acrylic desktop themes, each light + dark: Gruvbox Dragon and Rosé
+# Custom acrylic desktop themes, each light + dark: Gruvbox Dragon, Everforest and Rosé
 # Pine (main/Dawn). Every theme in ./themes.json is installed side by side;
 # `dotfiles.kde.theme` picks which pair the Plasma light/dark toggle uses.
 # themes.json, like everything below that is palette-derived, is written by
@@ -34,6 +34,7 @@ let
   iconPackages = {
     gruvbox-dragon = gruvboxPlusIcons;
     rose-pine = papirusOverlay themes.rose-pine;
+    everforest = papirusOverlay themes.everforest;
   };
 
   # A palette-colored folder overlay on CURRENT Papirus, for themes without
