@@ -1,8 +1,8 @@
 # NOTE: make sure to import nixGL in the flake module
-{ config, pkgs, nixgl, ... }:
+{ config, pkgs, ... }:
 
 {
-  home.packages = 
+  home.packages =
     let
       # Graphical Packages
       graphical-pkgs = [
@@ -52,10 +52,11 @@
         pkgs.gnum4
         pkgs.just
         pkgs.jq
-        pkgs.laravel
+        # pkgs.laravel
         pkgs.minikube
         pkgs.mermaid-cli
         pkgs.neovim
+        pkgs.nil
         pkgs.nixd
         pkgs.nodejs_24
         # pkgs.pandoc
