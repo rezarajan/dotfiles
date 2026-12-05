@@ -12,15 +12,15 @@
     #   url = "github:nix-community/nixGL";
     # };
     # NOTE: Use this PR for compat with new nvidia-open drivers
-    nixgl = {
-      url = "github:nix-community/nixGL/pull/187/head";
-    };
+    # nixgl = {
+    #   url = "github:nix-community/nixGL/pull/187/head";
+    # };
     taskbook-sh = {
       url = "github:taskbook-sh/taskbook";
     };
   };
 
-  outputs = { nixpkgs, home-manager, nixgl, taskbook-sh, ... }:
+  outputs = { nixpkgs, home-manager, taskbook-sh, ... }:
     let
       system = "x86_64-linux"; # 🔧 change if needed
       pkgs = import nixpkgs {
@@ -69,13 +69,14 @@
         # Optionally use extraSpecialArgs
         # to pass through arguments to home.nix
         extraSpecialArgs = {
-          inherit nixgl;
+          # inherit nixgl;
         };
 
         # Specify your home configuration modules here, for example,
         modules = [
           ./home.nix
-          ./nixgl.nix
+          { nixpkgs.config.allowUnfree = true; }
+          # ./nixgl.nix
           ./pkgs.nix
           ./desktop/kde.nix
           ./desktop/hyprland.nix

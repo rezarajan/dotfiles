@@ -84,7 +84,8 @@
       ];
     in
       # Wraps graphical packages with xnixGL for non-NixOS systems
-      (map config.lib.nixGL.wrap graphical-pkgs) ++ dev-tools ++ personal;
+      # (map config.lib.nixGL.wrap graphical-pkgs) ++ dev-tools ++ personal;
+      dev-tools ++ personal;
 
   # programs.mpv = {
   #   enable = true;
