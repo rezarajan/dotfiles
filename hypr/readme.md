@@ -43,7 +43,7 @@ whole desktop to a new one is three steps:
    hex tables (dark + light variants, accents, opacities)
 2. set `ACTIVE_PALETTE = "<name>"` in `tools/palette.py`
 3. run `tools/generate_all.py`, then `theme-mode.sh apply` (Hyprland) or
-   `home-manager switch` (KDE machines)
+   `home-manager switch` / `nixos-rebuild switch` (KDE machines)
 
 `generate_all.py` re-emits every palette-derived artifact, including:
 
@@ -150,20 +150,26 @@ in for hyprlock.
 
 ## Install
 
-### With home-manager (NixOS or any distro)
+### On NixOS
 
-Enable the module in `home-manager/flake.nix` (already imported) and set:
+Set `dotfiles.host.hyprland.enable = true;` on the host
+(`nixos/hosts/<name>`). That enables `programs.hyprland` and hyprlock (with
+their PAM service) system-wide, and the home-manager Hyprland module with all
+of its companion packages from nixpkgs.
+
+### With home-manager on another distro
+
+In `home-manager/hosts/<host>.nix`:
 
 ```nix
-cascadura.hyprland.enable = true;    # config symlinks
-cascadura.hyprland.packages = true;  # companion packages from nixpkgs
+dotfiles.hyprland.enable = true;    # config symlinks
+dotfiles.hyprland.packages = true;  # the CLI companions from nixpkgs
 ```
 
-On non-NixOS hosts every GUI/GL package is wrapped with **nixGL**
-(`../nixgl.nix` configures `targets.genericLinux.nixGL`), so hyprlock,
-hyprpaper, swww, waybar and friends find the host's GL drivers. Hyprland
-itself still comes from the distro (`pacman -S hyprland`) — a nix-built
-compositor session under nixGL is fragile.
+Hyprland and every GUI/GL companion (waybar, swaync, rofi, hyprpaper, ...)
+come from the distro there: nix-built GL programs can't find a non-NixOS
+host's GPU drivers, and this repo no longer uses nixGL to paper over that.
+hyprlock/swaylock must be the distro's in any case (PAM, see CLAUDE.md).
 
 ### Manual install (no Nix)
 

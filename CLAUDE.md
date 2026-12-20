@@ -8,12 +8,18 @@ Read this before touching anything; every rule below was earned.
 One design system ("Gruvbox Dragon", acrylic, dark+light) rendered onto
 two desktops that must stay visually identical:
 
-- **KDE Plasma** — managed by `home-manager/desktop/kde-gruvbox.nix`
+- **KDE Plasma** — managed by `home-manager/desktop/kde.nix` (called
+  kde-gruvbox.nix below, its old name)
 - **Hyprland (≥ 0.55, Lua config)** — `hypr/` + `waybar/` + `rofi/` +
   `swaync/` + `wlogout/`; docs in `hypr/readme.md`
 
-Deployment: home-manager (with nixGL shims on non-NixOS) or plain
-symlinks; see `hypr/readme.md` → Install.
+Deployment: one root `flake.nix`. NixOS hosts (`nixos/hosts/{dev,personal,
+workstation}`) carry home-manager as a module; on a non-NixOS distro
+(the CachyOS host) home-manager runs standalone (`homeConfigurations.
+cascadura`). See readme.md. Profiles (`home-manager/profiles/`): `dev`
+(portable CLI), `desktop` (config/theming only), `personal`, `gui` (GUI
+apps, NixOS only — there is NO nixGL any more; on other distros the distro
+supplies GUI apps).
 
 ## Non-negotiable design rules
 
@@ -90,6 +96,27 @@ symlinks; see `hypr/readme.md` → Install.
    commit; `jj sign -r 'main..@'` backfills existing ones. gpg-agent
    normally has the passphrase cached and neither prompts, but after a
    fresh login or a cache expiry the user must be present to unlock.
+
+## Platform rules (NixOS and generic distro)
+
+- **Never hardcode `/usr/bin/x` or `/usr/share` in a home-manager module.**
+  Use `config.lib.dotfiles.hostBin "x"` (home-manager/platform.nix): the
+  distro's `/usr/bin` on generic, `/run/current-system/sw/bin` on NixOS,
+  with renames (`qdbus6` is `qdbus` in nixpkgs). Activation scripts and user
+  units run with a minimal PATH, so bare names do not work either.
+- Anything that only makes sense on one platform branches on
+  `config.lib.dotfiles.nixos`. The Qt plugin-path guards (below) are
+  generic-only: on NixOS the system profile's Qt plugins ARE the matching
+  build, and emptying `QT_PLUGIN_PATH` there would lose Kvantum.
+- A tool the distro supplies on the CachyOS host must not be added to a
+  profile unconditionally (a nix copy shadows it); put it in a
+  `lib.optionals nixos [...]` list. Verify with a before/after diff of
+  `home-path/bin` of `homeConfigurations.cascadura.activationPackage`.
+- `nix flake check` builds every home config and evaluates every host;
+  `nix run .#dev-vm` boots the dev host on its real disk layout.
+- jj working copy: files ADDED since the last commit are invisible to the
+  flake (nix reads git's index, which jj only updates on commit). `jj
+  commit`/`jj new` before building; edits to tracked files are fine.
 
 ## Pitfalls (each of these bit us once)
 

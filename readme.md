@@ -1,252 +1,184 @@
 # 🏠 Dotfiles
 
-My personal configuration files for Arch Linux with Wayland, managed through Home Manager and traditional symlinks.
+My whole machine as one Nix flake: the user environment (home-manager) and the
+NixOS hosts that carry it. The same configuration also runs on a non-NixOS Linux
+(this repo grew up on CachyOS), where Nix supplies the development environment
+and the configs, and the distro supplies the rest.
 
 <div align="center">
 
-**Tools & Apps**
-
-[![Neovim](https://img.shields.io/badge/Neovim-57A143?style=flat&logo=neovim&logoColor=white)](nvim/)
-[![Hyprland](https://img.shields.io/badge/Hyprland-00B4D8?style=flat&logo=wayland&logoColor=white)](hypr/)
-[![Ghostty](https://img.shields.io/badge/Ghostty-282828?style=flat&logoColor=white)](ghostty/)
+[![NixOS](https://img.shields.io/badge/NixOS-5277C3?style=flat&logo=nixos&logoColor=white)](nixos/)
 [![Home Manager](https://img.shields.io/badge/Home_Manager-5277C3?style=flat&logo=nixos&logoColor=white)](home-manager/)
+[![Neovim](https://img.shields.io/badge/Neovim-57A143?style=flat&logo=neovim&logoColor=white)](nvim/)
+[![KDE Plasma](https://img.shields.io/badge/KDE_Plasma-1D99F3?style=flat&logo=kde&logoColor=white)](home-manager/desktop/)
+[![Hyprland](https://img.shields.io/badge/Hyprland-00B4D8?style=flat&logo=wayland&logoColor=white)](hypr/)
 
 </div>
 
 ---
 
-## 📦 What's Inside
+## What you can build
 
-### Core Applications
-- **[nvim/](nvim/)** - Neovim config based on kickstart.nvim with custom plugins (Oil, Yazi)
-- **[ghostty/](ghostty/)** - Terminal emulator (default everywhere: Hyprland, rofi, KDE)
-- **[home-manager/](home-manager/)** - Nix-based declarative configuration management
+| | Command | What it is |
+| --- | --- | --- |
+| **workstation** | `nixos-rebuild switch --flake .#workstation` | This machine: development + personal, Steam/Proton, CachyOS kernel + sched-ext + ananicy, NVIDIA, Plasma; dual-boots Windows |
+| **personal** | `nixos-rebuild switch --flake .#personal` | The same box without the dev stack: gaming, media, CachyOS tuning |
+| **dev** | `nixos-rebuild switch --flake .#dev` | Pure development with GUI apps; stock kernel; made to run as a VM |
+| dev VM | `nix run .#dev-vm` | The **dev** host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
+| home: **cascadura** | `home-manager switch --flake .#cascadura` | The CachyOS install: everything it had, from Nix |
+| home: **dev** | `home-manager switch --flake .#dev` | The dev environment alone, on any Linux with Nix |
 
-### Wayland Environment (Gruvbox Dragon)
-- **[hypr/](hypr/)** - Hyprland compositor, configured in **Lua** (Hyprland ≥ 0.55) — see [hypr/readme.md](hypr/readme.md)
-- **[waybar/](waybar/)** - Status bar (flush top panel, KDE-panel layout)
-- **[rofi/](rofi/)** - Application launcher + device/clipboard pickers
-- **[swaync/](swaync/)** - Notification center (history, DND, volume slider)
-- **[wlogout/](wlogout/)** - Session menu
-- **[sddm/](sddm/)** - Display manager theme
+All three NixOS hosts share:
 
-All Wayland-stack colors are generated from the same
-`home-manager/desktop/kvantum/tools/palette.py` that themes KDE/GTK/Qt;
-dark/light switching is one command (`hypr/scripts/theme-mode.sh toggle`).
-
-### Desktop Environment
-- **[kde/](kde/)** - KDE Plasma configuration
-- **[xdg-desktop-portal/](xdg-desktop-portal/)** - Desktop integration
-
-### Other Tools
-- **[starship/](starship/)** - Cross-shell prompt
-- **[pipewire/](pipewire/)** - Audio configuration
-- **[freeze/](freeze/)** - Code screenshot tool
-- **[wallpapers/](wallpapers/)** - Background images
+- **btrfs on LUKS** (disko), with the CachyOS subvolume layout (`@ @home @root @srv @cache @log @tmp`) plus `@nix`
+- **snapper** for `/` and `/home`, with **pre/post snapshots around every `nixos-rebuild switch`**, the NixOS equivalent of snap-pac
+- **nftables everywhere**: the firewall, Tailscale (pinned with `TS_DEBUG_FIREWALL_MODE`), Docker (`firewall-backend`) and libvirt. Never iptables.
+- **Tailscale**, Limine (one boot entry per generation), zram, Plasma 6 + Plasma Login Manager, and PipeWire
 
 ---
 
-## 🚀 Quick Start
+## Layout
 
-### Method 1: Home Manager (Recommended)
+```
+flake.nix                 everything: homeConfigurations, nixosConfigurations, apps.dev-vm, checks
+home-manager/             the user environment
+  default.nix             entry; dotfiles.profiles.{dev,desktop,personal,gui}
+  platform.nix            dotfiles.platform = generic | nixos (who owns /usr/bin vs the system profile)
+  home.nix                identity, session variables, KDE theme choice
+  profiles/               dev (portable CLI) · desktop (config + theming) · personal · gui (NixOS only)
+  hosts/cascadura.nix     the standalone CachyOS host
+  shell/                  fish (CachyOS fish config) + animated fastfetch greeting
+  desktop/                KDE/GTK/Kvantum theming (generated, see CLAUDE.md), Hyprland, fonts, browser flags
+  dotfiles/               zellij, yazi, zed
+nixos/
+  modules/                base · disk (disko) · snapper · boot · tailscale · desktop · dev · gaming · cachyos · nvidia · vm
+  hosts/{dev,personal,workstation}/
+nvim/                     kickstart.nvim + our customizations → nvim/CUSTOMIZING.md
+hypr/ waybar/ rofi/ swaync/ wlogout/ xdg-desktop-portal/   Hyprland session (hypr/readme.md)
+ghostty/ starship/ freeze/ pipewire/ chromium-flags.conf electron-flags.conf
+kde/                      snapshot of Plasma's mutable state (kde-backup-script.sh); restore by hand
+```
 
-Home Manager provides declarative configuration management with Nix.
+### Profiles
 
-#### Initial Setup
+`dotfiles.profiles` decides what the user environment contains:
+
+| Profile | Contents | Where |
+| --- | --- | --- |
+| `dev` | CLI toolchain (jj, gh, nvim, node, uv, k8s tools, ...), fish, starship, zellij, yazi, the nvim config | everywhere |
+| `desktop` | KDE/GTK/Qt theming, Hyprland configs, fonts, ghostty/zed config, browser flags (config only, no packages) | everywhere |
+| `personal` | personal CLI tools | everywhere |
+| `gui` | graphical apps from nixpkgs (ghostty, zed, OBS, calibre, ...) | **NixOS only** |
+
+GUI apps are NixOS-only on purpose. A nix-built GL app on another distro can't
+find the host's GPU drivers without nixGL, so there the distro supplies them. This repo
+used nixGL until 2026-12 (see #2).
+
+Configs you edit often (nvim, ghostty, starship, hypr, waybar, ...) are linked
+**out of the store**, straight into this checkout, so edits apply without a switch.
+The checkout must therefore live at `~/git/dotfiles` (or set `dotfiles.repo`).
+
+---
+
+## On a non-NixOS distro (the CachyOS host)
+
+Needs Nix with flakes. The distro provides the desktop session, the GUI apps and the
+Qt plugin stack (`pacman -S kvantum kio plasma-integration breeze-gtk`; see CLAUDE.md
+for why nix must never supply those here).
 
 ```bash
-# Install Nix (if not already installed)
-curl -L https://nixos.org/nix/install | sh
-
-# Bootstrap Home Manager
-nix run home-manager/master -- init --switch
-
-# Clone this repo
-git clone https://github.com/yourusername/dotfiles.git ~/git/dotfiles
-cd ~/git/dotfiles
-
-# Link your home-manager config
-ln -s ~/git/dotfiles/home-manager ~/.config/home-manager
-
-# Apply configuration
-home-manager switch
+git clone git@github.com:rezarajan/dotfiles.git ~/git/dotfiles
+ln -sfn ~/git/dotfiles ~/.config/home-manager      # `home-manager switch` finds the flake
+home-manager switch --flake ~/git/dotfiles#cascadura   # or #dev for the dev profile alone
 ```
 
-#### Update Configuration
+Moving from the pre-2026-12 layout (flake in `home-manager/`, nvim and ghostty
+linked by hand) takes one switch:
 
 ```bash
-cd ~/git/dotfiles
-git pull
-home-manager switch
+rm ~/.config/nvim ~/.config/ghostty                 # the hand-made links; home-manager owns them now
+ln -sfn ~/git/dotfiles ~/.config/home-manager
+home-manager switch --flake ~/git/dotfiles#cascadura
 ```
 
-### Method 2: Traditional Symlinks
+In a jj working copy, files you've just **added** are invisible to the flake until
+they are in a commit (`jj commit`/`jj new`), because Nix reads git's index. Edits to tracked
+files are seen right away.
 
-For configs not yet managed by Home Manager, use symlinks:
+---
+
+## NixOS
+
+### Try it: the dev VM
 
 ```bash
-# Clone the repo
-git clone https://github.com/yourusername/dotfiles.git ~/git/dotfiles
-
-# Link individual configs
-ln -sf ~/git/dotfiles/nvim ~/.config/nvim
-ln -sf ~/git/dotfiles/ghostty ~/.config/ghostty
-ln -sf ~/git/dotfiles/hypr ~/.config/hypr
-ln -sf ~/git/dotfiles/waybar ~/.config/waybar
-# ... and so on
+nix run ~/git/dotfiles#dev-vm      # login: cascadura / nixos (VM only)
 ```
 
----
+The VM boots from a disk image formatted by disko exactly like a real install:
+btrfs subvolumes, snapper and the rebuild hooks all work in it.
 
-## 📝 Neovim Configuration
+### Install
 
-### Features
-- ✨ Based on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim)
-- 🎨 Catppuccin Latte colorscheme
-- 📁 Oil.nvim file manager
-- 🖼️ Yazi.nvim integration
-- ⚡ Custom keybindings and options
-
-### Structure
-```
-nvim/
-├── init.lua              # Base kickstart.nvim config
-├── lua/
-│   ├── custom/           # Your customizations
-│   │   ├── options.lua   # Custom vim options
-│   │   ├── keymaps.lua   # Custom keybindings
-│   │   └── plugins/      # Custom plugins
-│   └── kickstart/        # Optional kickstart plugins
-└── README-CUSTOM.md      # Detailed nvim documentation
-```
-
-### Setup
+From the NixOS installer (or any Linux with Nix), as root. **disko erases the
+disk named in the host's `dotfiles.host.disk.device`**:
 
 ```bash
-# Link config
-ln -sf ~/git/dotfiles/nvim ~/.config/nvim
-
-# Open Neovim (plugins will auto-install)
-nvim
+git clone https://github.com/rezarajan/dotfiles.git /tmp/dotfiles
+echo -n 'your LUKS passphrase' > /tmp/luks-passphrase   # read at install time only
+nix run github:nix-community/disko/latest -- --mode destroy,format,mount \
+  --flake /tmp/dotfiles#workstation
+nixos-install --flake /tmp/dotfiles#workstation --no-root-passwd
+nixos-enter --root /mnt -c 'passwd cascadura'
+reboot
 ```
 
-### Update from Upstream
-
-Pull latest kickstart.nvim changes automatically:
+After the first login, clone the repo to `~/git/dotfiles` (the out-of-store config
+links point there) and from then on use:
 
 ```bash
-cd ~/git/dotfiles
-git subtree pull --prefix nvim https://github.com/nvim-lua/kickstart.nvim.git master --squash
+sudo nixos-rebuild switch --flake ~/git/dotfiles#workstation
 ```
 
-Or use the provided script:
+Optional, once installed: let the TPM unlock the disk instead of typing the passphrase
+(`sudo systemd-cryptenroll --tpm2-device=auto /dev/disk/by-partlabel/disk-main-root`), and
+`sudo tailscale up`.
 
-```sh
-cd ~/git/dotfiles
-./scripts/update-nvim-subtree.sh
-``
-
-Your customizations in `lua/custom/` are preserved automatically!
-
-See [nvim/CUSTOMIZING.md](nvim/CUSTOMIZING.md) for detailed information.
-
----
-
-## 🏗️ Home Manager Integration
-
-### Current Status
-
-Home Manager manages:
-- Core utilities and packages
-- Shell configuration
-- Environment variables
-- Session paths
-
-### File Structure
-
-```
-home-manager/
-├── home.nix          # Main configuration
-├── pkgs.nix          # Package definitions (if exists)
-├── nixgl.nix         # Graphics-based packages (required for non nix-os installs)
-└── dotfiles/         # Customizations to installed packages
-```
-
-### Configuration Example
-
-Edit `home-manager/home.nix`:
-
-```nix
-{
-  home.packages = with pkgs; [
-    neovim
-    # ... your packages
-  ];
-
-  programs.git = {
-    enable = true;
-    userName = "Your Name";
-    userEmail = "your.email@example.com";
-  };
-}
-```
-
-### Adding Neovim to Home Manager
-
-Add to `home-manager/home.nix`:
-
-```nix
-xdg.configFile."nvim".source = config.lib.file.mkOutOfStoreSymlink 
-  "${config.home.homeDirectory}/git/dotfiles/nvim";
-```
-
-This creates a symlink from `~/.config/nvim` to `~/git/dotfiles/nvim`.
-
----
-
-## 🔧 Configuration Tips
-
-### Linking Configs to ~/.config
+### Snapshots
 
 ```bash
-# Single config
-ln -sf ~/git/dotfiles/<config-name> ~/.config/<config-name>
-
-# Multiple configs
-for dir in nvim ghostty hypr waybar rofi; do
-  ln -sf ~/git/dotfiles/$dir ~/.config/$dir
-done
+snapper list                     # / : one pre/post pair per nixos-rebuild switch|test
+snapper -c home list             # /home : hourly timeline
+snapper status 41..42            # what a rebuild changed in /etc, /var/lib, ...
+snapper undochange 41..42 FILE   # put one file back
 ```
 
-### Managing Secrets
+To roll the **system** back, pick an older generation in the Limine menu (or
+`nixos-rebuild switch --rollback`). Snapper covers the mutable state a generation
+doesn't capture. Snapshots are not backups: they live on the same disk.
 
-Never commit secrets! Use:
-- Environment variables
-- `~/.config/<app>/local.conf` (add to .gitignore)
-- [sops-nix](https://github.com/Mic92/sops-nix) for Home Manager
+### The hosts' knobs
 
----
-
-## 📋 TODO
-
-- [ ] Move all pre-existing modules to home-manager
-- [x] Move nixGL configuration to its own module
-- [x] Restructure Neovim config for upstream tracking
-- [ ] Refactor packages code to include common modules and further customizations
-  - *Useful when deploying to different machines for personal or development use*
-- [x] Document Hyprland setup fully (see [hypr/readme.md](hypr/readme.md))
-- [ ] Add screenshots and demos
+`nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`,
+`gaming` and `cachyos` (both default to `personal`), `cachyos.kernel`, `nvidia`,
+`hyprland` (adds the Hyprland session beside Plasma), `vm`, `disk.{device,encrypt,espSize}`.
 
 ---
 
-## 📄 License
+## Neovim
 
-See [LICENSE](LICENSE) file.
+kickstart.nvim plus our customizations, on Neovim's built-in `vim.pack`. Pull upstream
+changes with `scripts/sync-kickstart.sh`. See [nvim/CUSTOMIZING.md](nvim/CUSTOMIZING.md).
+
+## Theming
+
+One design system (Gruvbox Dragon / Everforest / Rosé Pine, acrylic, light + dark)
+generated from `home-manager/desktop/kvantum/tools/palettes/` onto KDE, GTK, Qt and the
+Hyprland stack. `CLAUDE.md` explains the rules and the pitfalls; `hypr/readme.md` covers
+the Hyprland session.
 
 ---
 
-## 🙏 Credits
+## License
 
-- [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) - Neovim configuration base
-- [Nix](https://nixos.org/) & [Home Manager](https://github.com/nix-community/home-manager) - Configuration management
-- All the amazing open-source projects that make this possible
+See [LICENSE](LICENSE).
