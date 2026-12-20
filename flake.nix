@@ -88,20 +88,39 @@
           ++ modules;
         };
 
-      hosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ./nixos/hosts));
+      dirs =
+        path:
+        lib.optionals (builtins.pathExists path) (
+          lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir path))
+        );
+      # environments: what a system is
+      hosts = dirs ./nixos/hosts;
+      # machines: what it runs on. nixos/machines/<hostname>/ exists only in a
+      # machine's own clone (/etc/nixos), staged in git but never committed
+      # (.gitignore): its hardware report and the environment it runs.
+      machines = dirs ./nixos/machines;
 
-      # An environment. The machine it runs on is read from that machine's own
-      # /etc/nixos (nixos/modules/hardware.nix), so one configuration serves all.
       mkSystem =
-        env:
+        modules:
         lib.nixosSystem {
           specialArgs = { inherit inputs overlays; };
-          modules = [
-            ./nixos/modules
-            ./nixos/hosts/${env}
-            { networking.hostName = lib.mkDefault env; }
-          ];
+          modules = [ ./nixos/modules ] ++ modules;
         };
+      machine =
+        name:
+        let
+          dir = ./nixos/machines/${name};
+        in
+        mkSystem (
+          [
+            ./nixos/hosts/${lib.trim (builtins.readFile (dir + "/environment"))}
+            {
+              networking.hostName = name;
+              hardware.facter.reportPath = dir + "/facter.json";
+            }
+          ]
+          ++ lib.optional (builtins.pathExists (dir + "/default.nix")) dir
+        );
     in
     {
       homeConfigurations = {
@@ -115,8 +134,17 @@
         dev = mkHome [ { dotfiles.profiles.dev.enable = true; } ];
       };
 
-      # One environment per directory in nixos/hosts/.
-      nixosConfigurations = lib.genAttrs hosts mkSystem;
+      # <hostname>: what plain `nixos-rebuild switch` builds on a machine.
+      # <env>: an environment without a machine (nix flake check, install checks).
+      nixosConfigurations =
+        lib.genAttrs hosts (
+          env:
+          mkSystem [
+            ./nixos/hosts/${env}
+            { networking.hostName = lib.mkDefault env; }
+          ]
+        )
+        // lib.genAttrs machines machine;
 
       # `dotfiles`: the menu that installs, switches and sets up home
       # (nixos/dotfiles.nix), by running the upstream tools.
@@ -124,6 +152,7 @@
         flake = inputs.self;
         inherit hosts;
         homes = lib.attrNames inputs.self.homeConfigurations;
+        inherit (inputs.self.homeConfigurations.dev.config.dotfiles) remote;
         home-manager = inputs.home-manager.packages.${system}.default;
       };
 

@@ -128,12 +128,18 @@ commands themselves are in [nixos/usage.md](nixos/usage.md), which is also
 `--help`.
 
 **Environment + hardware file (+ home).** `nixos/hosts/<env>/` are environments: the
-same system on every machine. A machine's hardware file (nixos-facter's report) and
-name live on the machine, in `/etc/nixos/`, never in the repo; from it come the CPU
-microcode, kernel modules, GPU driver, VM guest tools, and the CachyOS kernel built for
-that CPU. No time zone is preconfigured.
+same system on every machine. An installed machine keeps one copy of the repo,
+`/etc/nixos` (a clone, group-writable for `wheel`); its hardware report and chosen
+environment sit in `nixos/machines/<hostname>/` there, staged but never committed. From
+the report come the CPU microcode, kernel modules, GPU driver, VM guest tools, and the
+CachyOS kernel built for that CPU. No time zone is preconfigured. Day to day:
 
-On first login the repo is cloned to `~/git/dotfiles`. Optional, once installed:
+```bash
+git -C /etc/nixos pull
+sudo nixos-rebuild switch
+```
+
+On a machine that is not NixOS, the repo is cloned to `~/git/dotfiles` on first login. Optional, once installed:
 let the TPM unlock the disk (`sudo systemd-cryptenroll --tpm2-device=auto
 /dev/disk/by-partlabel/disk-main-root`) and `sudo tailscale up`.
 

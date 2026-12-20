@@ -85,6 +85,13 @@
     defaultEditor = true;
   };
 
+  # /etc/nixos is this repo's clone: owned by root, group-writable for wheel,
+  # so the user edits and pulls it without sudo (and git must accept it)
+  programs.git = {
+    enable = true;
+    config.safe.directory = "/etc/nixos";
+  };
+
   environment.systemPackages = with pkgs; [
     git
     pciutils

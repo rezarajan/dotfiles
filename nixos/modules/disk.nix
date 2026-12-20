@@ -2,10 +2,10 @@
 # btrfs on LUKS. The SAME layout for every environment, so switching a machine
 # between environments never changes its storage.
 #
-# The install disk is given only while installing (DOTFILES_DISK); the running
-# system finds its partitions by label. A NixOS that adopted an environment
-# without a reinstall keeps its own disks instead (./hardware.nix). disko
-# formats only at install time.
+# The install disk is named in the machine's directory (used by disko at
+# install time only; the running system finds its partitions by label). A
+# NixOS adopted without a reinstall keeps its own disks instead
+# (dotfiles.host.disk.managed = false). disko formats only at install time.
 #
 # Snapshots: the snapper configs (./snapper.nix) keep / in /.snapshots and
 # /home in /home/.snapshots, nested subvolumes created at boot. /nix, /var/log,
@@ -49,12 +49,7 @@ in
     type = "disk";
     # the installed system finds its partitions by label; the device matters
     # only to disko, at install time
-    device = lib.mkDefault (
-      let
-        given = builtins.getEnv "DOTFILES_DISK";
-      in
-      if given != "" then given else "/dev/null"
-    );
+    device = lib.mkDefault "/dev/null"; # the install disk: set in the machine's directory
     content = {
       type = "gpt";
       partitions = {

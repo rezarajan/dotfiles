@@ -47,7 +47,9 @@ in
 
     repo = lib.mkOption {
       type = lib.types.str;
-      default = "${config.home.homeDirectory}/git/dotfiles";
+      # NixOS: the system's own clone, /etc/nixos (one copy, group-writable
+      # for wheel); elsewhere a clone in home
+      default = if nixos then "/etc/nixos" else "${config.home.homeDirectory}/git/dotfiles";
       description = ''
         Where this repository is checked out. Configs that should apply
         without a switch (nvim, ghostty, hypr, ...) are linked out of the
@@ -58,7 +60,7 @@ in
 
   # Clone the checkout on first login if it is missing; never touches an
   # existing one.
-  config.systemd.user.services.dotfiles-clone = lib.mkIf (cfg.remote != null) {
+  config.systemd.user.services.dotfiles-clone = lib.mkIf (cfg.remote != null && !nixos) {
     Unit = {
       Description = "Clone the dotfiles repository";
       ConditionPathExists = "!${cfg.repo}";

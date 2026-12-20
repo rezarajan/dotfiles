@@ -1,18 +1,9 @@
-# The machine: everything about it lives on the machine itself, in
-# /etc/nixos/, never in this repo, so the same environment runs anywhere:
-#
-#   facter.json                  its hardware (nixos-facter): microcode, kernel
-#                                modules, firmware, AMD/Intel graphics through
-#                                NixOS' hardware.facter; the NVIDIA driver and VM
-#                                guest agents below (facter leaves those out on
-#                                purpose); the kernel's CPU target (./kernels.nix)
-#   hostname                     its name
-#   hardware-configuration.nix   only on a NixOS that adopted an environment
-#                                without a reinstall: it keeps its own disks
-#
-# Reading /etc needs --impure (`dotfiles` passes it). While installing, the
-# files are under DOTFILES_ROOT (/mnt). Pure evaluation (nix flake check) has
-# no machine and none of this.
+# The machine's hardware, detected and never configured: nixos-facter's report
+# (nixos/machines/<hostname>/facter.json in the machine's own clone) drives
+# microcode, kernel modules, firmware and AMD/Intel graphics through NixOS'
+# hardware.facter. Below: what facter leaves out on purpose (the NVIDIA driver,
+# VM guest agents); the kernel's CPU target follows the same report
+# (./kernels.nix). An environment evaluated without a machine has none of it.
 {
   config,
   lib,
@@ -21,41 +12,23 @@
 }:
 
 let
-  root = builtins.getEnv "DOTFILES_ROOT";
-  local =
-    file:
-    let
-      path = "${root}/etc/nixos/${file}";
-    in
-    if !lib.inPureEvalMode && builtins.pathExists path then path else null;
-  report = local "facter.json";
-  hostname = local "hostname";
-  adopted = local "hardware-configuration.nix";
-
   facter = config.hardware.facter;
   nvidia = builtins.any (g: (g.vendor.value or 0) == 4318) (
     facter.report.hardware.graphics_card or [ ]
   ); # 0x10de
-  guest = report != null && !facter.detected.virtualisation.none.enable;
-  qemu = report != null && facter.detected.virtualisation.qemu.enable;
+  probed = facter.reportPath != null;
+  guest = probed && !facter.detected.virtualisation.none.enable;
+  qemu = probed && facter.detected.virtualisation.qemu.enable;
 in
 {
-  imports = lib.optional (adopted != null) adopted;
-
-  # this repo's disk layout (./disk.nix), unless the machine kept its own
+  # this repo's disk layout (./disk.nix); a NixOS adopted without a reinstall
+  # sets it false in its machine directory and keeps its own disks
   options.dotfiles.host.disk.managed = lib.mkOption {
     type = lib.types.bool;
-    default = adopted == null;
-    readOnly = true;
-    internal = true;
+    default = true;
   };
 
   config = lib.mkMerge [
-    {
-      hardware.facter.reportPath = report;
-      networking.hostName = lib.mkIf (hostname != null) (lib.trim (builtins.readFile hostname));
-    }
-
     (lib.mkIf nvidia {
       # the open kernel module (RTX 20xx and newer); Wayland needs modesetting
       services.xserver.videoDrivers = [ "nvidia" ];

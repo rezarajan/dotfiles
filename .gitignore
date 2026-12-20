@@ -1,3 +1,7 @@
+# each machine's own files (hardware report, environment): staged in that
+# machine's clone (/etc/nixos) with `git add -f`, never committed
+nixos/machines/
+
 apps/
 
 # active theme variant — copies made at runtime by hypr/scripts/theme-mode.sh
