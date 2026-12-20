@@ -107,6 +107,24 @@ let
         [ -e /etc/NIXOS ] || die "Run this from the NixOS installer, or on an installed NixOS."
         if ! grep -qx 'VARIANT_ID=installer' /etc/os-release; then
           [ -n "$host" ] || { need DOTFILES_HOST; host=$(pick_host); }
+          # Only a machine installed with this layout can switch: every one of
+          # the host's mount points must be mounted from that very device now.
+          # Anything else (another distro's layout, a machine installed some
+          # other way) would boot into missing disks.
+          # shellcheck disable=SC2016 # a Nix expression, not shell
+          layout=$(capture "Checking $host's disk layout against this machine" \
+            nix eval --raw "''${nixflags[@]}" "$flake#nixosConfigurations.$host.config.fileSystems" \
+            --apply 'fs: builtins.concatStringsSep "\n"
+              (map (m: "''${m} ''${toString fs.''${m}.device}") (builtins.attrNames fs))')
+          differs=""
+          while read -r mp dev; do
+            case $dev in /dev/*) ;; *) continue ;; esac
+            src=$(findmnt -no SOURCE -M "$mp" 2>/dev/null || true)
+            want=$(realpath -q "$dev" || true) have=$(realpath -q "''${src%%[*}" || true)
+            [ -n "$want" ] && [ "$want" = "$have" ] || differs+=" $mp"
+          done <<<"$layout"
+          [ -z "$differs" ] || die "This machine's disks are not laid out like $host's (differs at:$differs)." \
+            "Switching would leave it unbootable; install $host from the NixOS installer instead."
           sudo -v
           step "Switching to $host" sudo nixos-rebuild switch --flake "$flake#$host" "''${nixflags[@]}"
           log info "Now running $host."

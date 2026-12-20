@@ -17,7 +17,7 @@ One command, two journeys, picked by where it runs:
 
 **From the NixOS installer**, it installs. Connect to the network first (`nmtui` for Wi-Fi). It asks for the host, the disk (**everything on it is erased**), the disk-encryption passphrase and your password, shows every answer on one review screen, and installs once you confirm. Reboot when it says so.
 
-**On an installed NixOS**, it switches to another host (`nixos-rebuild switch`). It never touches the disk: every host shares one disk layout.
+**On an installed NixOS**, it switches to another host (`nixos-rebuild switch`). It never touches the disk: every host shares one disk layout. Before switching it checks that this machine's disks are mounted exactly as the host expects, and refuses otherwise, for example on a machine installed some other way, which would not boot.
 
 The hosts are the directories under `nixos/hosts/`.
 
