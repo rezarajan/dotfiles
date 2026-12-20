@@ -140,13 +140,14 @@ let
           local kv kvs
           IFS=, read -ra kvs <<<"$1"
           for kv in "''${kvs[@]}"; do
-            if [ -b "''${kv#*=}" ]; then disk[''${kv%%=*}]=''${kv#*=}
+            if [[ $kv != *=?* ]]; then continue # no device chosen yet
+            elif [ -b "''${kv#*=}" ]; then disk[''${kv%%=*}]=''${kv#*=}
             elif [ -n "''${2:-}" ]; then die "DOTFILES_DISKS: ''${kv#*=} is not a disk."
             else log warn "''${kv#*=} is gone; pick the disk again."
             fi
           done
         }
-        disks_csv() { local n s=""; for n in "''${!disk[@]}"; do s+="$n=''${disk[$n]},"; done; printf '%s' "''${s%,}"; }
+        disks_csv() { local n s=""; for n in "''${!disk[@]}"; do [ -z "''${disk[$n]}" ] || s+="$n=''${disk[$n]},"; done; printf '%s' "''${s%,}"; }
         save() { [ -z "$host" ] || (umask 077; printf 'DOTFILES_HOST=%s\nDOTFILES_DISKS=%s\n' "$host" "$(disks_csv)" >"$state"); }
         cleanup() { rm -f /tmp/luks-passphrase; [ -n "$installed" ] || save; }
         trap cleanup EXIT
@@ -239,7 +240,7 @@ let
 
         # ask whatever is still unanswered (Esc or Ctrl-C quits; answers are kept)
         fill() {
-          local n
+          local n v
           [ -n "$host" ] || { need DOTFILES_HOST; host=$(pick_host) || exit; }
           load_host
           for n in "''${!disk[@]}"; do # disks given up front, or resumed
@@ -250,7 +251,7 @@ let
             unset "disk[$n]"
           done
           for n in "''${names[@]}"; do
-            [ -n "''${disk[$n]:-}" ] || { need DOTFILES_DISKS; disk[$n]=$(pick_disk "$n") || exit; }
+            [ -n "''${disk[$n]:-}" ] || { need DOTFILES_DISKS; v=$(pick_disk "$n") || exit; disk[$n]=$v; }
           done
           if [ "$encrypt" = true ] && [ -z "$passphrase" ]; then
             need DOTFILES_LUKS_PASSPHRASE_FILE
