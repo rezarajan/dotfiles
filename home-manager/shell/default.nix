@@ -54,10 +54,31 @@ let
     else
       "/usr/share/cachyos-fish-config/cachyos-config.fish";
 in
-lib.mkIf config.dotfiles.profiles.dev.enable {
+# Always on, whatever the profiles: every host's user gets the same shell and
+# editor (a personal-only NixOS host has no dev profile, and config.fish
+# itself needs zoxide).
+{
+  programs.zoxide.enable = true;
+
+  # the editor everywhere ($EDITOR, home.nix); out-of-store, so edits apply on
+  # the next launch and vim.pack writes nvim-pack-lock.json back into the repo
+  xdg.configFile."nvim".source = config.lib.dotfiles.link "nvim";
+
   home.packages = [
     pkgs.figlet
+    pkgs.neovim
   ]
+  # A C toolchain for nvim (treesitter parsers, telescope-fzf-native,
+  # LuaSnip's jsregexp) and unzip for mason. On other distros the distro's
+  # are used: a nix gcc earlier in PATH would shadow them for everything else.
+  ++ lib.optionals nixos (
+    with pkgs;
+    [
+      gcc
+      gnumake
+      unzip
+    ]
+  )
   # what pacman's cachyos-fish-config pulls in on CachyOS
   ++ lib.optionals nixos (
     with pkgs;

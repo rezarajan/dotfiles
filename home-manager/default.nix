@@ -19,6 +19,7 @@
   imports = [
     ./home.nix
     ./platform.nix
+    ./shell # always on: fish, fastfetch greeting, zoxide, neovim + its config
     ./profiles/dev.nix
     ./profiles/desktop.nix
     ./profiles/personal.nix

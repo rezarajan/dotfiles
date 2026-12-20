@@ -14,7 +14,6 @@ let
 in
 {
   imports = [
-    ../shell # fish + the animated fastfetch greeting
     ../dotfiles/zellij
     ../dotfiles/yazi
   ];
@@ -61,7 +60,6 @@ in
         jq
         minikube
         mermaid-cli
-        neovim
         nil
         nixd
         nodejs_24
@@ -76,26 +74,14 @@ in
         uv
         vhs
       ]
-      # A C toolchain for nvim (treesitter parsers, telescope-fzf-native,
-      # LuaSnip's jsregexp). On other distros the distro's gcc/make are used:
-      # a nix gcc earlier in PATH would shadow them for everything else too.
-      ++ lib.optionals nixos [
-        gcc
-        gnumake
-        unzip # mason extracts its downloads with it
-        # from pacman on the CachyOS host
-        zellij
-      ];
+      # from pacman on the CachyOS host
+      ++ lib.optionals nixos [ zellij ];
 
-    programs.zoxide.enable = true;
     programs.starship.enable = true;
     programs.go.enable = true;
     programs.yazi.enable = true;
 
     xdg.configFile = {
-      # out-of-store: edits apply on the next launch, and vim.pack writes its
-      # lockfile (nvim-pack-lock.json) back into the repo
-      "nvim".source = link "nvim";
       "starship.toml".source = link "starship/starship.toml";
       "freeze/user.json".source = link "freeze/user.json";
     };
