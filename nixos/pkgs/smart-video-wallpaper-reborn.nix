@@ -1,6 +1,5 @@
-# Plasma 6 video wallpaper that pauses on maximized/fullscreen windows. On the
-# CachyOS install this is plasma6-wallpapers-smart-video-wallpaper-reborn
-# (2.17.0); not in nixpkgs. Same author as nixpkgs' `kurve`.
+# Plasma 6 video wallpaper that pauses on maximized/fullscreen windows.
+# Not in nixpkgs; built like nixpkgs' `kurve` (same author).
 {
   lib,
   stdenv,

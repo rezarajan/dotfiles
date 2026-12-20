@@ -30,7 +30,7 @@
     options = "--delete-older-than 30d";
   };
 
-  # ── Locale (as on the CachyOS install) ──────────────────────────────────
+  # ── Locale ──────────────────────────────────────────────────
   time.timeZone = lib.mkDefault "America/Port_of_Spain";
   i18n.defaultLocale = "en_GB.UTF-8";
   services.xserver.xkb.layout = "us";
@@ -69,75 +69,41 @@
   hardware.enableRedistributableFirmware = true;
   services.journald.settings.Journal.SystemMaxUse = "500M";
 
-  # Filesystems the CachyOS install could mount/format (its base had the
-  # tools for all of these). NTFS: the Windows disk on the workstation.
+  # NTFS: the Windows disk on the workstation; exFAT: USB sticks and SD cards.
   boot.supportedFilesystems = [
     "ntfs"
     "exfat"
-    "f2fs"
-    "xfs"
-    "nfs"
   ];
 
-  services.locate = {
-    enable = true; # plocate's updatedb timer, as on CachyOS
-    package = pkgs.plocate;
+  # The editor for root and sudoedit; the user's nvim config is home-manager's.
+  programs.nano.enable = false;
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
   };
-  hardware.usb-modeswitch.enable = true;
 
-  # The system tools the CachyOS install had from pacman (`pacman -Qqe`),
-  # minus what NixOS itself replaces (pacman/paru, mkinitcpio, ufw/iptables,
-  # reflector, chwd, limine-snapper-sync, the cachyos-* updaters).
   environment.systemPackages = with pkgs; [
     git
-    htop
-    btop
     pciutils
     usbutils
-    lsscsi
-    sg3_utils
-    sysfsutils
-    hwinfo
-    dmidecode
-    ethtool
-    hdparm
-    smartmontools
-    config.boot.kernelPackages.cpupower
-    mesa-demos
-    alsa-utils
-    # storage
     btrfs-progs
     compsize
     cryptsetup
-    e2fsprogs
-    jfsutils
-    nilfs-utils
-    squashfsTools
-    fsarchiver
     efibootmgr
-    efitools
     sbctl
-    # network
-    wget
     curl
+    wget
     rsync
     aria2
     nmap
     tcpdump
+    netcat-openbsd
     websocat
     wireguard-tools
     sshfs
-    # everyday
+    squashfsTools
     age
-    # age-plugin-tpm: marked broken in nixpkgs (2026-12); re-add when fixed
     sops
-    duf
-    pv
-    glances
-    unrar
-    micro
-    vim
-    python3
   ];
 
   # Never change this on an installed system; see `man configuration.nix`.

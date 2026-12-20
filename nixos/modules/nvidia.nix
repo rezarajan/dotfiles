@@ -1,6 +1,11 @@
 # NVIDIA with the open kernel module (RTX 20xx and newer), as on the CachyOS
 # install (nvidia-open). Wayland needs modesetting; 32-bit GL for Steam.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 lib.mkIf config.dotfiles.host.nvidia.enable {
   services.xserver.videoDrivers = [ "nvidia" ];

@@ -161,12 +161,6 @@ To roll the **system** back, pick an older generation in the Limine menu (or
 `nixos-rebuild switch --rollback`). Snapper covers the mutable state a generation
 doesn't capture. Snapshots are not backups: they live on the same disk.
 
-### How close is workstation to the CachyOS install?
-
-[docs/cachyos-parity.md](docs/cachyos-parity.md) maps every explicitly installed pacman
-package to its NixOS counterpart and explains each difference. Re-check after changing
-either side with `scripts/cachyos-parity.sh` (run it on the CachyOS install).
-
 ### The hosts' knobs
 
 `nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`,

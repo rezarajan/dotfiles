@@ -29,32 +29,26 @@ in
       }
     ];
 
-    # OBS with the NDI plugin, as on CachyOS (obs-studio-browser + distroav)
+    # OBS with the NDI plugin
     programs.obs-studio = lib.mkIf p.personal.enable {
       enable = true;
       plugins = [ pkgs.obs-studio-plugins.distroav ];
     };
 
-    # What CachyOS had from pacman AND from flatpak (StreamController,
-    # RustDesk, Slack, AppFlowy, Blender, Chess, KRDC, LibreOffice): on NixOS
-    # all declared from nixpkgs. Plasma's own apps (dolphin, konsole, ark,
-    # spectacle, kcalc, ...) come with the desktop (nixos/modules/desktop.nix).
+    # System-integrated apps (Steam, virt-manager, KDE Connect, ...) are NixOS
+    # modules instead; see nixos/modules/.
     home.packages =
       with pkgs;
       [
         # everyday (chromium: desktop/browser.nix, wrapped with the flags file)
-        firefox
         ghostty
-        alacritty
         haruna
-        vlc
         libreoffice-qt
         kdePackages.krdc
         rustdesk-flutter
       ]
       ++ lib.optionals p.dev.enable [
         zed-editor
-        meld
         obsidian
         slack
         appflowy
@@ -63,8 +57,6 @@ in
         calibre
         element-desktop
         syncplay
-        thunderbird
-        localsend
         blender
         gnome-chess
         streamcontroller

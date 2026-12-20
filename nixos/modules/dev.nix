@@ -29,7 +29,7 @@ lib.mkIf cfg.profiles.dev.enable {
   };
   programs.virt-manager.enable = true;
 
-  # Run foreign-arch containers/binaries (qemu-user-static on CachyOS).
+  # Run foreign-arch containers/binaries.
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
   # Prebuilt dynamic binaries (mason.nvim's language servers, uv's python,

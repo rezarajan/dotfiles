@@ -1,5 +1,6 @@
 # Gaming, CachyOS-style: Steam with Proton-GE beside Valve's Proton, the
-# gamescope session, gamemode, MangoHud, and the other launchers.
+# gamescope session, gamemode, MangoHud, and the other launchers — what
+# cachyos-gaming-meta + cachyos-gaming-applications installed.
 {
   config,
   lib,
@@ -36,7 +37,11 @@ lib.mkIf cfg.gaming.enable {
 
   environment.systemPackages = with pkgs; [
     mangohud
+    goverlay # MangoHud configurator
     steamcmd
+    faugus-launcher
+    umu-launcher
+    vulkan-tools
     lutris
     heroic
     protonup-qt
