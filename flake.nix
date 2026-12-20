@@ -99,12 +99,19 @@
 
       nixosConfigurations = lib.genAttrs [ "dev" "personal" "workstation" ] mkHost;
 
-      # Boot the dev host in a throwaway QEMU VM with its real btrfs/snapper
-      # disk layout (disko's vmWithDisko): `nix run .#dev-vm`.
-      apps.${system}.dev-vm = {
-        type = "app";
-        program = "${inputs.self.nixosConfigurations.dev.config.system.build.vmWithDisko}/bin/disko-vm";
-      };
+      # Boot a host in a throwaway QEMU VM on its real btrfs/snapper disk
+      # layout (disko's vmWithDisko): `nix run .#dev-vm`, `.#vm-workstation`, ...
+      apps.${system} =
+        let
+          vmApp = c: {
+            type = "app";
+            program = "${c.config.system.build.vmWithDisko}/bin/disko-vm";
+          };
+        in
+        lib.mapAttrs' (n: c: lib.nameValuePair "vm-${n}" (vmApp c)) inputs.self.nixosConfigurations
+        // {
+          dev-vm = vmApp inputs.self.nixosConfigurations.dev;
+        };
 
       # `nix flake check`: build the home configs, EVALUATE the hosts (building
       # a whole NixOS system, kernel included, is not a check).

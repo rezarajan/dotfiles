@@ -36,6 +36,7 @@ lib.mkIf cfg.gaming.enable {
 
   environment.systemPackages = with pkgs; [
     mangohud
+    steamcmd
     lutris
     heroic
     protonup-qt

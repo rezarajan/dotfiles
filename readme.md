@@ -24,7 +24,7 @@ and the configs, and the distro supplies the rest.
 | **workstation** | `nixos-rebuild switch --flake .#workstation` | This machine: development + personal, Steam/Proton, CachyOS kernel + sched-ext + ananicy, NVIDIA, Plasma; dual-boots Windows |
 | **personal** | `nixos-rebuild switch --flake .#personal` | The same box without the dev stack: gaming, media, CachyOS tuning |
 | **dev** | `nixos-rebuild switch --flake .#dev` | Pure development with GUI apps; stock kernel; made to run as a VM |
-| dev VM | `nix run .#dev-vm` | The **dev** host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
+| VMs | `nix run .#dev-vm`, `nix run .#vm-workstation`, `.#vm-personal` | Any host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
 | home: **cascadura** | `home-manager switch --flake .#cascadura` | The CachyOS install: everything it had, from Nix |
 | home: **dev** | `home-manager switch --flake .#dev` | The dev environment alone, on any Linux with Nix |
 
@@ -65,7 +65,8 @@ kde/                      snapshot of Plasma's mutable state (kde-backup-script.
 
 | Profile | Contents | Where |
 | --- | --- | --- |
-| `dev` | CLI toolchain (jj, gh, nvim, node, uv, k8s tools, ...), fish, starship, zellij, yazi, the nvim config | everywhere |
+| *(always)* | fish with the CachyOS config + greeting, zoxide, neovim and its config | everywhere |
+| `dev` | CLI toolchain (jj, gh, node, uv, k8s tools, ...), starship, zellij, yazi | everywhere |
 | `desktop` | KDE/GTK/Qt theming, Hyprland configs, fonts, ghostty/zed config, browser flags (config only, no packages) | everywhere |
 | `personal` | personal CLI tools | everywhere |
 | `gui` | graphical apps from nixpkgs (ghostty, zed, OBS, calibre, ...) | **NixOS only** |
@@ -112,11 +113,14 @@ files are seen right away.
 ### Try it: the dev VM
 
 ```bash
-nix run ~/git/dotfiles#dev-vm      # login: cascadura / nixos (VM only)
+nix run ~/git/dotfiles#dev-vm           # login: cascadura / nixos (VM only)
+nix run ~/git/dotfiles#vm-workstation   # this machine's config, CachyOS kernel and all
 ```
 
 The VM boots from a disk image formatted by disko exactly like a real install:
-btrfs subvolumes, snapper and the rebuild hooks all work in it.
+btrfs subvolumes, snapper and the rebuild hooks all work in it. Only the VM differs:
+no LUKS passphrase, a known password, passwordless sudo, and the NVIDIA driver has no
+GPU to attach to.
 
 ### Install
 
@@ -156,6 +160,12 @@ snapper undochange 41..42 FILE   # put one file back
 To roll the **system** back, pick an older generation in the Limine menu (or
 `nixos-rebuild switch --rollback`). Snapper covers the mutable state a generation
 doesn't capture. Snapshots are not backups: they live on the same disk.
+
+### How close is workstation to the CachyOS install?
+
+[docs/cachyos-parity.md](docs/cachyos-parity.md) maps every explicitly installed pacman
+package to its NixOS counterpart and explains each difference. Re-check after changing
+either side with `scripts/cachyos-parity.sh` (run it on the CachyOS install).
 
 ### The hosts' knobs
 

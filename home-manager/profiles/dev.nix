@@ -83,6 +83,8 @@ in
         gcc
         gnumake
         unzip # mason extracts its downloads with it
+        # from pacman on the CachyOS host
+        zellij
       ];
 
     programs.zoxide.enable = true;

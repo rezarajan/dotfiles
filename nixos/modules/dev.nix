@@ -38,6 +38,9 @@ lib.mkIf cfg.profiles.dev.enable {
 
   environment.systemPackages = with pkgs; [
     scrcpy
+    deno
+    pipx
+    docker-sbx
     android-tools # adb (systemd >= 258 grants device access itself)
     docker-compose
     docker-buildx

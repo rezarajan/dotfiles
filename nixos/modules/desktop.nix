@@ -42,6 +42,17 @@ in
     ];
   };
   programs.kdeconnect.enable = true;
+  programs.system-config-printer.enable = true;
+  services.system-config-printer.enable = true;
+  services.hardware.bolt.enable = true; # Thunderbolt (plasma-thunderbolt KCM)
+  services.gvfs.enable = true;
+  services.usbmuxd.enable = true; # iPhones (ifuse)
+  networking.networkmanager.plugins = with pkgs; [
+    networkmanager-openvpn
+    networkmanager-l2tp # xl2tpd on CachyOS
+  ];
+  # loadable on demand (OBS' virtual camera), as the DKMS module was
+  boot.extraModulePackages = [ config.boot.kernelPackages.v4l2loopback ];
 
   # ── Apps that integrate with the system ────────────────────────────────
   # Available for ad-hoc apps; the ones CachyOS had as flatpaks are declared
@@ -60,6 +71,22 @@ in
     kdePackages.plasma-browser-integration
     kdePackages.kdialog
     btrfs-assistant # snapper GUI
+    kdePackages.plasma-thunderbolt
+    kdePackages.plymouth-kcm
+    kdePackages.ffmpegthumbs
+    kdePackages.kdegraphics-thumbnailers
+    kdePackages.phonon-vlc
+    ffmpegthumbnailer
+    libheif
+    libgsf
+    libraw # RAW photos (dcraw on CachyOS; nixpkgs marks dcraw insecure)
+    ghostscript
+    libdvdcss
+    pavucontrol
+    ifuse
+    # Plasma add-ons in use on the CachyOS install
+    kurve # luisbocanegra.audio.visualizer panel widget
+    (callPackage ../pkgs/smart-video-wallpaper-reborn.nix { })
     # gsettings for the portal sync unit (home-manager/desktop/kde.nix)
     glib
     wl-clipboard

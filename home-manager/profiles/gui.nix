@@ -45,6 +45,7 @@ in
         # everyday (chromium: desktop/browser.nix, wrapped with the flags file)
         firefox
         ghostty
+        alacritty
         haruna
         vlc
         libreoffice-qt
