@@ -21,14 +21,13 @@ and the configs, and the distro supplies the rest.
 
 | | Command | What it is |
 | --- | --- | --- |
-| **workstation** | `nixos-rebuild switch --flake .#workstation` | Development + personal: Steam/Proton, CachyOS kernel, sched-ext + ananicy, NVIDIA, Plasma |
-| **personal** | `nixos-rebuild switch --flake .#personal` | The same box without the dev stack: gaming, media, CachyOS tuning |
-| **dev** | `nixos-rebuild switch --flake .#dev` | Pure development with GUI apps; stock kernel; made to run as a VM |
-| VMs | `nix run .#dev-vm`, `nix run .#vm-workstation`, `.#vm-personal` | Any host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
+| NixOS hosts | `nixos/hosts/<host>/` | One directory per host; each becomes a `nixosConfigurations` entry |
+| install / switch | `nix run github:rezarajan/dotfiles` | Install a host from the NixOS installer, or switch an installed system to another host |
+| VMs | `nix run .#vm-<host>` | Any host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
 | home: **cascadura** | `home-manager switch --flake .#cascadura` | The CachyOS install: everything it had, from Nix |
 | home: **dev** | `home-manager switch --flake .#dev` | The dev environment alone, on any Linux with Nix |
 
-All three NixOS hosts share:
+Every NixOS host shares:
 
 - **btrfs on LUKS** (disko), with the CachyOS subvolume layout (`@ @home @root @srv @cache @log @tmp`) plus `@nix`
 - **snapper** for `/` and `/home`, with **pre/post snapshots around every `nixos-rebuild switch`**, the NixOS equivalent of snap-pac
@@ -40,7 +39,7 @@ All three NixOS hosts share:
 ## Layout
 
 ```
-flake.nix                 everything: homeConfigurations, nixosConfigurations, apps.dev-vm, checks
+flake.nix                 everything: homeConfigurations, nixosConfigurations (from nixos/hosts/), the install/switch app, vm-<host> apps, checks
 home-manager/             the user environment
   default.nix             entry; dotfiles.profiles.{dev,desktop,personal,gui}
   platform.nix            dotfiles.platform = generic | nixos (who owns /usr/bin vs the system profile)
@@ -110,45 +109,38 @@ files are seen right away.
 
 ## NixOS
 
-### Try it: the dev VM
+### Install, or switch hosts
+
+One command for both. It asks which host (one per directory in `nixos/hosts/`):
 
 ```bash
-nix run ~/git/dotfiles#dev-vm           # login: cascadura / nixos (VM only)
-nix run ~/git/dotfiles#vm-workstation   # the workstation config, kernel and all
+nix --extra-experimental-features 'nix-command flakes' run github:rezarajan/dotfiles
 ```
 
-The VM boots from a disk image formatted by disko exactly like a real install:
-btrfs subvolumes, snapper and the rebuild hooks all work in it. Only the VM differs:
-no LUKS passphrase, a known password, passwordless sudo, and the NVIDIA driver has no
-GPU to attach to.
+- **From the NixOS installer** (connect to the network first, e.g. `nmtui`): it then
+  asks for the disk (**erased**), the disk-encryption passphrase and your password,
+  and installs. Reboot when it says so. Other operating systems on other disks stay
+  reachable from the firmware's boot menu.
+- **On an installed system**: it switches to the chosen host
+  (`nixos-rebuild switch`) and nothing else. Every host shares one disk layout, so
+  switching never touches the disk.
 
-### Install
-
-From the NixOS installer, as root. The disk is named on the command line (the repo
-holds no device paths), and **it is erased**:
-
-```bash
-git clone https://github.com/rezarajan/dotfiles.git /tmp/dotfiles
-echo -n 'your LUKS passphrase' > /tmp/luks-passphrase   # read at install time only
-nix run github:nix-community/disko/latest#disko-install -- \
-  --flake /tmp/dotfiles#workstation --disk main /dev/nvme0n1 --write-efi-boot-entries
-nixos-enter -c 'passwd cascadura'
-reboot
-```
-
-Other operating systems on other disks (Windows) stay reachable from the firmware's
-boot menu.
-
-After the first login, clone the repo to `~/git/dotfiles` (the out-of-store config
-links point there) and from then on use:
-
-```bash
-sudo nixos-rebuild switch --flake ~/git/dotfiles#workstation
-```
+On first login the repo is cloned to `~/git/dotfiles`. From there,
+`nix run ~/git/dotfiles` does the same from your local checkout.
 
 Optional, once installed: let the TPM unlock the disk instead of typing the passphrase
 (`sudo systemd-cryptenroll --tpm2-device=auto /dev/disk/by-partlabel/disk-main-root`), and
 `sudo tailscale up`.
+
+### Try a host in a VM
+
+```bash
+nix run ~/git/dotfiles#vm-<host>     # login: cascadura / nixos (VM only)
+```
+
+The VM boots from a disk image formatted exactly like a real install: btrfs
+subvolumes, snapper and the rebuild hooks all work in it. Only the VM differs: no
+disk encryption, a known password, passwordless sudo, and no GPU for NVIDIA.
 
 ### Snapshots
 
@@ -167,7 +159,7 @@ doesn't capture. Snapshots are not backups: they live on the same disk.
 
 `nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`
 (gaming + responsiveness tuning), `nvidia`, `hyprland` (adds the Hyprland session
-beside Plasma), `vm`, `disk.{encrypt,espSize}`.
+beside Plasma), `vm`. Every host shares one disk layout (`nixos/modules/disk.nix`).
 
 The kernel is the plain NixOS option. `kernels.<source>` is that source's own
 package set (`nixos/modules/kernels.nix`), so any attribute it provides works:

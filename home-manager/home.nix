@@ -4,6 +4,9 @@
   home.username = "cascadura";
   home.homeDirectory = "/home/cascadura";
 
+  # cloned to dotfiles.repo (~/git/dotfiles) on first login if missing
+  dotfiles.remote = "https://github.com/rezarajan/dotfiles.git";
+
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
   # introduces backwards incompatible changes.

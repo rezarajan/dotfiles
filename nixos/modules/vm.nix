@@ -20,6 +20,11 @@ in
       services.qemuGuest.enable = true;
       services.spice-vdagentd.enable = true; # clipboard + resize under virt-manager
       services.fwupd.enable = lib.mkForce false; # no firmware to update in a VM
+      # a serial console too (virsh console, headless QEMU)
+      boot.kernelParams = [
+        "console=tty0"
+        "console=ttyS0,115200"
+      ];
     })
 
     {

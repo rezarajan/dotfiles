@@ -6,7 +6,12 @@
 # distro (Arch/CachyOS) the desktop stack (Plasma, Qt plugins, kwriteconfig6,
 # flatpak, ...) is the distro's, under /usr/bin, and nix must not shadow it.
 # On NixOS it is all on the system profile, /run/current-system/sw.
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   cfg = config.dotfiles;
@@ -31,6 +36,15 @@ in
       '';
     };
 
+    remote = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = ''
+        Where to clone this repository from when `repo` does not exist yet
+        (first login on a new machine), so the out-of-store links resolve.
+      '';
+    };
+
     repo = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/git/dotfiles";
@@ -40,6 +54,21 @@ in
         store, straight into this checkout.
       '';
     };
+  };
+
+  # Clone the checkout on first login if it is missing; never touches an
+  # existing one.
+  config.systemd.user.services.dotfiles-clone = lib.mkIf (cfg.remote != null) {
+    Unit = {
+      Description = "Clone the dotfiles repository";
+      ConditionPathExists = "!${cfg.repo}";
+      After = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe pkgs.git} clone ${cfg.remote} ${cfg.repo}";
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 
   config.lib.dotfiles = {

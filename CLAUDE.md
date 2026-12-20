@@ -113,7 +113,7 @@ supplies GUI apps).
   `lib.optionals nixos [...]` list. Verify with a before/after diff of
   `home-path/bin` of `homeConfigurations.cascadura.activationPackage`.
 - `nix flake check` builds every home config and evaluates every host;
-  `nix run .#dev-vm` boots the dev host on its real disk layout.
+  `nix run .#vm-<host>` boots a host on its real disk layout.
 - jj working copy: files ADDED since the last commit are invisible to the
   flake (nix reads git's index, which jj only updates on commit). `jj
   commit`/`jj new` before building; edits to tracked files are fine.

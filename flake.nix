@@ -3,10 +3,10 @@
 
   # One flake for the whole repo:
   #
-  #   home-manager switch --flake ~/git/dotfiles#cascadura      this CachyOS host
-  #   home-manager switch --flake ~/git/dotfiles#dev            dev profile on any Linux
-  #   nixos-rebuild switch --flake ~/git/dotfiles#workstation   NixOS (also: dev, personal)
-  #   nix run ~/git/dotfiles#dev-vm                             the dev host in a VM
+  #   nix run github:<owner>/<repo>                    install NixOS (from the installer)
+  #   nixos-rebuild switch --flake ~/git/dotfiles#<host>  a host in nixos/hosts/
+  #   nix run ~/git/dotfiles#vm-<host>                    that host in a throwaway VM
+  #   home-manager switch --flake ~/git/dotfiles#<name>   a home config, on any Linux
   #
   # home-manager/ holds the user environment (profiles/ + desktop/ + dotfiles/),
   # nixos/ the system side. See readme.md.
@@ -74,6 +74,8 @@
           modules = [ ./home-manager ] ++ modules;
         };
 
+      hosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ./nixos/hosts));
+
       mkHost =
         name:
         lib.nixosSystem {
@@ -97,21 +99,31 @@
         dev = mkHome [ { dotfiles.profiles.dev.enable = true; } ];
       };
 
-      nixosConfigurations = lib.genAttrs [ "dev" "personal" "workstation" ] mkHost;
+      # One NixOS host per directory in nixos/hosts/.
+      nixosConfigurations = lib.genAttrs hosts mkHost;
 
-      # Boot a host in a throwaway QEMU VM on its real btrfs/snapper disk
-      # layout (disko's vmWithDisko): `nix run .#dev-vm`, `.#vm-workstation`, ...
-      apps.${system} =
-        let
-          vmApp = c: {
-            type = "app";
-            program = "${c.config.system.build.vmWithDisko}/bin/disko-vm";
-          };
-        in
-        lib.mapAttrs' (n: c: lib.nameValuePair "vm-${n}" (vmApp c)) inputs.self.nixosConfigurations
-        // {
-          dev-vm = vmApp inputs.self.nixosConfigurations.dev;
+      # The installer / host switcher (nixos/install.nix). From the NixOS
+      # installer: nix --extra-experimental-features 'nix-command flakes' run github:<owner>/<repo>
+      packages.${system}.default = pkgs.callPackage ./nixos/install.nix {
+        flake = inputs.self;
+        inherit hosts;
+      };
+
+      apps.${system} = {
+        default = {
+          type = "app";
+          program = lib.getExe inputs.self.packages.${system}.default;
         };
+      }
+      # Boot a host in a throwaway QEMU VM on its real disk layout:
+      # `nix run .#vm-<host>`
+      // lib.mapAttrs' (
+        n: c:
+        lib.nameValuePair "vm-${n}" {
+          type = "app";
+          program = "${c.config.system.build.vmWithDisko}/bin/disko-vm";
+        }
+      ) inputs.self.nixosConfigurations;
 
       # `nix flake check`: build the home configs, EVALUATE the hosts (building
       # a whole NixOS system, kernel included, is not a check).
