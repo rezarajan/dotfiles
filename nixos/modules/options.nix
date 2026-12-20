@@ -1,8 +1,9 @@
-# The knobs a host sets. Variants (../hosts) are just combinations of these:
+# What an environment (../hosts) is made of. Hardware is never set here: it is
+# detected on each machine (./hardware.nix).
 #
-#   dev          profiles.dev                       a VM-friendly dev workstation
+#   dev          profiles.dev                       development, GUI apps included
 #   personal     profiles.personal                  gaming + personal, no dev stack
-#   workstation  profiles.dev + profiles.personal   this machine (was CachyOS)
+#   workstation  profiles.dev + profiles.personal   both
 { config, lib, ... }:
 
 let
@@ -27,10 +28,5 @@ in
 
     hyprland.enable = lib.mkEnableOption "the Hyprland session (beside Plasma)";
 
-    nvidia.enable = lib.mkEnableOption "the NVIDIA open kernel driver";
-
-    vm.enable = lib.mkEnableOption ''
-      VM guest tuning (qemu/spice guest agents, no firmware updates); also
-      what `nix run .#dev-vm` boots'';
   };
 }

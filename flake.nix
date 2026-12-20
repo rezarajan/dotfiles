@@ -1,15 +1,19 @@
 {
   description = "cascadura's dotfiles: home-manager profiles and NixOS hosts";
 
-  # One flake for the whole repo:
+  # One flake for the whole repo. Everything goes through one command:
   #
-  #   nix run github:<owner>/<repo>                    install NixOS (from the installer)
-  #   nixos-rebuild switch --flake ~/git/dotfiles#<host>  a host in nixos/hosts/
-  #   nix run ~/git/dotfiles#vm-<host>                    that host in a throwaway VM
-  #   home-manager switch --flake ~/git/dotfiles#<name>   a home config, on any Linux
+  #   nix run github:<owner>/<repo>        install, switch, or set up home (a menu)
   #
-  # home-manager/ holds the user environment (profiles/ + desktop/ + dotfiles/),
-  # nixos/ the system side. See readme.md.
+  # nixos/hosts/ are the environments, nixos/modules/ what they are made of,
+  # home-manager/ the user side. See readme.md.
+
+  # The CachyOS kernels' binary cache, known before any system exists (installs
+  # build with --accept-flake-config); nixos/modules/kernels.nix reads it too.
+  nixConfig = {
+    extra-substituters = [ "https://cache.lantian.pub/lantian" ];
+    extra-trusted-public-keys = [ "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=" ];
+  };
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -76,14 +80,16 @@
 
       hosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ./nixos/hosts));
 
-      mkHost =
-        name:
+      # An environment. The machine it runs on is read from that machine's own
+      # /etc/nixos (nixos/modules/hardware.nix), so one configuration serves all.
+      mkSystem =
+        env:
         lib.nixosSystem {
           specialArgs = { inherit inputs overlays; };
           modules = [
             ./nixos/modules
-            ./nixos/hosts/${name}
-            { networking.hostName = lib.mkDefault name; }
+            ./nixos/hosts/${env}
+            { networking.hostName = lib.mkDefault env; }
           ];
         };
     in
@@ -99,31 +105,22 @@
         dev = mkHome [ { dotfiles.profiles.dev.enable = true; } ];
       };
 
-      # One NixOS host per directory in nixos/hosts/.
-      nixosConfigurations = lib.genAttrs hosts mkHost;
+      # One environment per directory in nixos/hosts/.
+      nixosConfigurations = lib.genAttrs hosts mkSystem;
 
-      # The installer / host switcher (nixos/install.nix). From the NixOS
-      # installer: nix --extra-experimental-features 'nix-command flakes' run github:<owner>/<repo>
-      packages.${system}.default = pkgs.callPackage ./nixos/install.nix {
+      # `dotfiles`: the menu that installs, switches and sets up home
+      # (nixos/dotfiles.nix), by running the upstream tools.
+      packages.${system}.default = pkgs.callPackage ./nixos/dotfiles.nix {
         flake = inputs.self;
         inherit hosts;
+        homes = lib.attrNames inputs.self.homeConfigurations;
+        home-manager = inputs.home-manager.packages.${system}.default;
       };
 
-      apps.${system} = {
-        default = {
-          type = "app";
-          program = lib.getExe inputs.self.packages.${system}.default;
-        };
-      }
-      # Boot a host in a throwaway QEMU VM on its real disk layout:
-      # `nix run .#vm-<host>`
-      // lib.mapAttrs' (
-        n: c:
-        lib.nameValuePair "vm-${n}" {
-          type = "app";
-          program = "${c.config.system.build.vmWithDisko}/bin/disko-vm";
-        }
-      ) inputs.self.nixosConfigurations;
+      apps.${system}.default = {
+        type = "app";
+        program = lib.getExe inputs.self.packages.${system}.default;
+      };
 
       # `nix flake check`: build the home configs, EVALUATE the hosts (building
       # a whole NixOS system, kernel included, is not a check).

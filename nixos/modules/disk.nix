@@ -1,10 +1,11 @@
 # The disk, declared with disko: GPT, a FAT /boot (Limine reads FAT), and
-# btrfs on LUKS. The SAME layout for every host, so switching an installed
-# machine between hosts never changes its storage.
+# btrfs on LUKS. The SAME layout for every environment, so switching a machine
+# between environments never changes its storage.
 #
-# disko formats ONLY at install time (`nix run` from the installer) or for a
-# throwaway VM; on a running system this module just generates fileSystems
-# and boot.initrd.luks.
+# The install disk is given only while installing (DOTFILES_DISK); the running
+# system finds its partitions by label. A NixOS that adopted an environment
+# without a reinstall keeps its own disks instead (./hardware.nix). disko
+# formats only at install time.
 #
 # Snapshots: the snapper configs (./snapper.nix) keep / in /.snapshots and
 # /home in /home/.snapshots, nested subvolumes created at boot. /nix, /var/log,
@@ -36,19 +37,24 @@ let
   };
 in
 {
-  # Off only for throwaway VMs (./vm.nix); real installs are always encrypted.
-  # The passphrase is read from /tmp/luks-passphrase at install time only.
+  # Off only for throwaway test evaluations; real installs are always
+  # encrypted. The passphrase is read from /tmp/luks-passphrase at install time.
   options.dotfiles.host.disk.encrypt = lib.mkOption {
     type = lib.types.bool;
     default = true;
     internal = true;
   };
 
-  config.disko.devices.disk.main = {
+  config.disko.devices.disk.main = lib.mkIf cfg.managed {
     type = "disk";
-    # The device is given at install time, never stored here:
-    #   disko-install --flake .#<host> --disk main /dev/<disk>
-    # The installed system finds its partitions by label.
+    # the installed system finds its partitions by label; the device matters
+    # only to disko, at install time
+    device = lib.mkDefault (
+      let
+        given = builtins.getEnv "DOTFILES_DISK";
+      in
+      if given != "" then given else "/dev/null"
+    );
     content = {
       type = "gpt";
       partitions = {

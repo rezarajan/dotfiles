@@ -19,7 +19,6 @@
     ./gaming.nix
     ./kernels.nix
     ./tuning.nix
-    ./nvidia.nix
-    ./vm.nix
+    ./hardware.nix
   ];
 }

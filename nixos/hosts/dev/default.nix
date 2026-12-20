@@ -1,16 +1,5 @@
-# Pure development, GUI apps included, made to run as a VM:
-#
-#   nix run ~/git/dotfiles#dev-vm        throwaway QEMU VM (real btrfs layout)
-#   virt-manager / bare metal            install with disko (readme.md)
-{ modulesPath, ... }:
-
+# Development, GUI apps included. Runs as well in a VM as on bare metal: the
+# machine's hardware (and whether it is a VM) is detected, not set here.
 {
-  imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-
-  dotfiles.host = {
-    profiles.dev.enable = true;
-    vm.enable = true;
-  };
-
-  nixpkgs.hostPlatform = "x86_64-linux";
+  dotfiles.host.profiles.dev.enable = true;
 }

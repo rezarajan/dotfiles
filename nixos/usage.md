@@ -1,87 +1,73 @@
 # NAME
 
-dotfiles - install a NixOS host from this repository, or switch to another one
+dotfiles - install, switch or set up an environment from this repository
 
 # SYNOPSIS
 
 ```
-nix --extra-experimental-features 'nix-command flakes' run github:rezarajan/dotfiles
-nix run github:rezarajan/dotfiles -- --help | --man
+nix run github:rezarajan/dotfiles
+nix run github:rezarajan/dotfiles -- --help
 ```
 
-The `--extra-experimental-features` part is only needed on the NixOS installer, which does not enable flakes. On an installed system `man dotfiles` shows this page.
+On the NixOS installer, which does not enable flakes, add `--extra-experimental-features 'nix-command flakes'` after `nix`.
 
 # DESCRIPTION
 
-One command, two journeys, picked by where it runs:
+A machine needs three things: an environment (a directory under `nixos/hosts/`, the same system everywhere), its own hardware file, and optionally a home-manager configuration. The hardware file is nixos-facter's report, kept on the machine itself in `/etc/nixos/facter.json` (next to `/etc/nixos/hostname`), never in the repo. From it come the CPU microcode, kernel modules and firmware, the GPU driver (NVIDIA included), VM guest tools, and the CachyOS kernel built for that CPU (zen4, x86-64-v4/v3/v2, or generic). No time zone is preconfigured: set it with `timedatectl set-timezone` or in Plasma's settings.
 
-**From the NixOS installer**, it installs. Connect to the network first (`nmtui` for Wi-Fi). It asks for the host, the disk (**everything on it is erased**), the disk-encryption passphrase and your password, shows every answer on one review screen, and installs once you confirm. Reboot when it says so.
+`dotfiles` is a menu over the upstream tools: it asks a few questions and prints every command before running it.
 
-**On an installed NixOS**, it switches to another host (`nixos-rebuild switch`). It never touches the disk: every host shares one disk layout. Before switching it checks that this machine's disks are mounted exactly as the host expects, and refuses otherwise, for example on a machine installed some other way, which would not boot.
+# ACTIONS
 
-The hosts are the directories under `nixos/hosts/`.
+**Install this machine**, from its NixOS installer (needs memory: the minimal installer and 8 GB):
 
-# CHECKS
+```
+sudo nixos-facter -o /tmp/facter.json
+sudo $(env DOTFILES_DISK=<disk> nix build --impure <repo>#nixosConfigurations.<env>.config.system.build.diskoScript)
+sudo install -D /tmp/facter.json /mnt/etc/nixos/facter.json; echo <name> | sudo tee /mnt/etc/nixos/hostname
+sudo env DOTFILES_ROOT=/mnt nixos-install --impure --flake <repo>#<env>
+sudo nixos-enter --root /mnt -c 'passwd <user>'
+```
 
-Before asking anything, the installer checks that at least 2 GiB of memory is free: less, and the install gets killed halfway (a desktop live ISO on a small VM is the usual cause; the minimal installer leaves far more free). Once a host is picked, it asks the binary caches how much that host installs (metadata only, nothing is downloaded) and offers only disks of at least that size plus a quarter.
+**Install another machine**, from anywhere with Nix, onto a machine booted from the installer with a password set (`passwd`). It builds here, so the target needs little memory:
+
+```
+env DOTFILES_DISK=<disk> DOTFILES_ROOT=<files> nixos-anywhere --flake <repo>#<env> --target-host nixos@<address> \
+  --option pure-eval false --generate-hardware-config nixos-facter <files>/etc/nixos/facter.json --extra-files <files> \
+  --disk-encryption-keys /tmp/luks-passphrase /tmp/luks-passphrase --phases kexec,disko,install
+ssh nixos@<address> sudo nixos-enter --root /mnt -c 'passwd <user>'; ssh nixos@<address> sudo reboot
+```
+
+**Switch environment**, on a NixOS. The first time, this adopts the machine: its hardware report and hostname are recorded, and a NixOS installed some other way keeps its own disks (its `hardware-configuration.nix`). Every earlier system stays in the boot menu, so trying an environment is safe:
+
+```
+sudo nixos-facter -o /etc/nixos/facter.json; hostname | sudo tee /etc/nixos/hostname    (first time only)
+sudo nixos-rebuild switch --impure --flake <repo>#<env>
+```
+
+**Set up the home environment**, on a machine not running an environment:
+
+```
+home-manager switch --flake <repo>#<home>
+```
 
 # KEYS
 
-Arrow keys move, Enter picks, Esc or Ctrl-C quits. Inside a change made from the review screen, Esc goes back to the review screen instead.
-
-# REVIEW
-
-Before anything is erased, every answer is listed. Pick a line to change it:
-
-| Line | Picking it |
-|---|---|
-| Install | asks to confirm, then erases the listed disks and installs |
-| Host | picks another host (asks for disks again if it declares different ones) |
-| Disk *name* | picks another device for that disk |
-| Passphrase, Password | asks for them again |
-| Start over | forgets every answer |
-| Quit | stops; the next run offers to resume |
-
-# RESUME
-
-Quitting (from the review screen, with Esc or Ctrl-C, or because the install failed) keeps the host and disk choices in `$XDG_RUNTIME_DIR/dotfiles-install`. That directory is in RAM, readable only by you, and gone after a reboot. The next run offers **Resume** or **Start over**. Secrets are never kept: on resume the passphrase and password are asked again. A resumed install always starts from a freshly formatted disk.
+Arrow keys move, Enter picks, Esc or Ctrl-C quits.
 
 # ENVIRONMENT
 
-Any question can be answered up front. A question that is answered is not asked; the review screen still shows the answer and can change it. Without a terminal, every question must be answered here, or the command stops and names the variable it needs.
-
 | Variable | Answers |
 |---|---|
-| `DOTFILES_HOST` | the host, a directory under `nixos/hosts/` |
-| `DOTFILES_DISKS` | the disks, `name=/dev/device`, comma-separated if a host has several, e.g. `main=/dev/nvme0n1` |
-| `DOTFILES_LUKS_PASSPHRASE_FILE` | a file holding the disk-encryption passphrase |
-| `DOTFILES_PASSWORD_HASH_FILE` | a file holding a password hash, from `mkpasswd -m yescrypt` |
-| `DOTFILES_YES=1` | skips resume, the review and the erase confirmation |
-| `DOTFILES_VERBOSE=1` | full build output instead of spinners |
-| `DOTFILES_DEBUG=1` | verbose, plus a trace of every command |
+| `DOTFILES_HOST` | the environment, a directory under `nixos/hosts/` |
+| `DOTFILES_DISK` | the disk to install onto, e.g. `/dev/nvme0n1` |
+| `DOTFILES_TARGET` | the machine to install over SSH, e.g. `nixos@192.168.1.20` |
+| `DOTFILES_HOME` | the home configuration |
 
-Secrets are only read from files, never from variables: a variable's value ends up in shell history and in `/proc`.
+# FILES
 
-# EXAMPLES
+`/etc/nixos/facter.json`, `/etc/nixos/hostname`: this machine. `/etc/nixos/hardware-configuration.nix`: its own disks, on a NixOS adopted without a reinstall.
 
-Switch an installed system without questions:
+# SEE ALSO
 
-```
-DOTFILES_HOST=personal nix run github:rezarajan/dotfiles
-```
-
-Install with no questions at all:
-
-```
-mkpasswd -m yescrypt > /tmp/hash
-printf %s 'disk passphrase' > /tmp/pass
-DOTFILES_HOST=workstation DOTFILES_DISKS=main=/dev/nvme0n1 DOTFILES_YES=1 \
-DOTFILES_LUKS_PASSPHRASE_FILE=/tmp/pass DOTFILES_PASSWORD_HASH_FILE=/tmp/hash \
-nix --extra-experimental-features 'nix-command flakes' run github:rezarajan/dotfiles
-```
-
-Use a local checkout instead of GitHub: `nix run ~/git/dotfiles`.
-
-# EXIT STATUS
-
-0 when installed or switched, or after Quit (or Esc) on the review screen; 130 after Ctrl-C; 1 otherwise, including Esc during the first questions.
+nixos-anywhere(1), nixos-install(8), nixos-rebuild(8), home-manager(1).

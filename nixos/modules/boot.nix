@@ -14,7 +14,7 @@
   # (systemd is the only initrd now: TPM2 LUKS unlock, ./disk.nix, just works)
 
   # quiet boot with a splash, like CachyOS (quiet splash nowatchdog)
-  boot.plymouth.enable = lib.mkDefault (!config.dotfiles.host.vm.enable);
+  boot.plymouth.enable = lib.mkDefault true; # off in VMs (./hardware.nix)
   boot.kernelParams = [
     "quiet"
     "splash"

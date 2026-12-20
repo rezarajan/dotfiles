@@ -13,7 +13,7 @@ two desktops that must stay visually identical:
 - **Hyprland (≥ 0.55, Lua config)** — `hypr/` + `waybar/` + `rofi/` +
   `swaync/` + `wlogout/`; docs in `hypr/readme.md`
 
-Deployment: one root `flake.nix`. NixOS hosts (`nixos/hosts/{dev,personal,
+Deployment: one root `flake.nix`. NixOS environments (`nixos/hosts/{dev,personal,
 workstation}`) carry home-manager as a module; on a non-NixOS distro
 (the CachyOS host) home-manager runs standalone (`homeConfigurations.
 cascadura`). See readme.md. Profiles (`home-manager/profiles/`): `dev`
@@ -112,8 +112,9 @@ supplies GUI apps).
   profile unconditionally (a nix copy shadows it); put it in a
   `lib.optionals nixos [...]` list. Verify with a before/after diff of
   `home-path/bin` of `homeConfigurations.cascadura.activationPackage`.
-- `nix flake check` builds every home config and evaluates every host;
-  `nix run .#vm-<host>` boots a host on its real disk layout.
+- `nix flake check` builds every home config and evaluates every environment.
+  A machine's hardware lives in its own /etc/nixos (facter.json, hostname), read
+  with --impure; never commit machine-specific files to the repo.
 - jj working copy: files ADDED since the last commit are invisible to the
   flake (nix reads git's index, which jj only updates on commit). `jj
   commit`/`jj new` before building; edits to tracked files are fine.

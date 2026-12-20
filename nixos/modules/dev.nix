@@ -20,7 +20,7 @@ lib.mkIf cfg.profiles.dev.enable {
   # ...which dockerd drives through the nft CLI; without it on the unit's
   # PATH the daemon refuses to start ("failed to find nft tool").
   systemd.services.docker.path = [ pkgs.nftables ];
-  hardware.nvidia-container-toolkit.enable = cfg.nvidia.enable;
+  hardware.nvidia-container-toolkit.enable = lib.elem "nvidia" config.services.xserver.videoDrivers;
 
   # libvirt follows networking.nftables for its firewall backend by itself.
   virtualisation.libvirtd = {

@@ -21,9 +21,8 @@ and the configs, and the distro supplies the rest.
 
 | | Command | What it is |
 | --- | --- | --- |
-| NixOS hosts | `nixos/hosts/<host>/` | One directory per host; each becomes a `nixosConfigurations` entry |
-| install / switch | `nix run github:rezarajan/dotfiles` | Install a host from the NixOS installer, or switch an installed system to another host |
-| VMs | `nix run .#vm-<host>` | Any host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
+| NixOS environments | `nixos/hosts/<env>/` | One directory per environment; each becomes a `nixosConfigurations` entry, the same on every machine |
+| install / switch / home | `nix run github:rezarajan/dotfiles` | A menu: install this or another machine, switch environment, or set up home |
 | home: **cascadura** | `home-manager switch --flake .#cascadura` | The CachyOS install: everything it had, from Nix |
 | home: **dev** | `home-manager switch --flake .#dev` | The dev environment alone, on any Linux with Nix |
 
@@ -39,7 +38,7 @@ Every NixOS host shares:
 ## Layout
 
 ```
-flake.nix                 everything: homeConfigurations, nixosConfigurations (from nixos/hosts/), the install/switch app, vm-<host> apps, checks
+flake.nix                 everything: homeConfigurations, nixosConfigurations (from nixos/hosts/), the dotfiles menu, checks
 home-manager/             the user environment
   default.nix             entry; dotfiles.profiles.{dev,desktop,personal,gui}
   platform.nix            dotfiles.platform = generic | nixos (who owns /usr/bin vs the system profile)
@@ -109,51 +108,34 @@ files are seen right away.
 
 ## NixOS
 
-### Install, or switch hosts
+### Install, switch, or set up home
 
-One command for both. It asks which host (one per directory in `nixos/hosts/`):
-
-```bash
-nix --extra-experimental-features 'nix-command flakes' run github:rezarajan/dotfiles
-```
-
-- **From the NixOS installer** (connect to the network first, e.g. `nmtui`): it then
-  asks for the disk (**erased**), the disk-encryption passphrase and your password,
-  and installs. Reboot when it says so. Other operating systems on other disks stay
-  reachable from the firmware's boot menu.
-- **On an installed system**: it switches to the chosen host
-  (`nixos-rebuild switch`) and nothing else. Every host shares one disk layout, so
-  switching never touches the disk.
-
-Before anything is erased, every answer is shown on one screen to review or change.
-Quitting keeps the host and disk choices (never secrets) until reboot, to resume.
-Every question can also be answered up front with `DOTFILES_*` variables, so the
-whole install or switch fits on one line:
+One command, a menu that offers what makes sense where it runs:
 
 ```bash
-DOTFILES_HOST=personal nix run github:rezarajan/dotfiles   # switch, no questions
+nix run github:rezarajan/dotfiles
 ```
 
-The full usage, including every variable, is [nixos/usage.md](nixos/usage.md). It is
-also the command's own help (`nix run github:rezarajan/dotfiles -- --help`) and, on
-every installed host, `man dotfiles`.
+| Menu | Where | What it runs |
+|---|---|---|
+| Install this machine | its NixOS installer (`nmtui` for Wi-Fi; add `--extra-experimental-features 'nix-command flakes'` after `nix`) | nixos-facter, disko, nixos-install |
+| Install another machine | anywhere with Nix | nixos-anywhere: builds here, installs over SSH onto a machine booted from the installer |
+| Switch environment | a NixOS; the first time adopts it (keeps its disks), so any installed NixOS can try environments | nixos-rebuild switch |
+| Set up the home environment | a machine not running an environment | home-manager switch |
 
-On first login the repo is cloned to `~/git/dotfiles`. From there,
-`nix run ~/git/dotfiles` does the same from your local checkout.
+Each action asks a few questions and prints every command before running it; the
+commands themselves are in [nixos/usage.md](nixos/usage.md), which is also
+`--help`.
 
-Optional, once installed: let the TPM unlock the disk instead of typing the passphrase
-(`sudo systemd-cryptenroll --tpm2-device=auto /dev/disk/by-partlabel/disk-main-root`), and
-`sudo tailscale up`.
+**Environment + hardware file (+ home).** `nixos/hosts/<env>/` are environments: the
+same system on every machine. A machine's hardware file (nixos-facter's report) and
+name live on the machine, in `/etc/nixos/`, never in the repo; from it come the CPU
+microcode, kernel modules, GPU driver, VM guest tools, and the CachyOS kernel built for
+that CPU. No time zone is preconfigured.
 
-### Try a host in a VM
-
-```bash
-nix run ~/git/dotfiles#vm-<host>     # login: cascadura / nixos (VM only)
-```
-
-The VM boots from a disk image formatted exactly like a real install: btrfs
-subvolumes, snapper and the rebuild hooks all work in it. Only the VM differs: no
-disk encryption, a known password, passwordless sudo, and no GPU for NVIDIA.
+On first login the repo is cloned to `~/git/dotfiles`. Optional, once installed:
+let the TPM unlock the disk (`sudo systemd-cryptenroll --tpm2-device=auto
+/dev/disk/by-partlabel/disk-main-root`) and `sudo tailscale up`.
 
 ### Snapshots
 
@@ -168,21 +150,24 @@ To roll the **system** back, pick an older generation in the Limine menu (or
 `nixos-rebuild switch --rollback`). Snapper covers the mutable state a generation
 doesn't capture. Snapshots are not backups: they live on the same disk.
 
-### The hosts' knobs
+### What an environment sets
 
 `nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`
-(gaming + responsiveness tuning), `nvidia`, `hyprland` (adds the Hyprland session
-beside Plasma), `vm`. Every host shares one disk layout (`nixos/modules/disk.nix`).
+(gaming + responsiveness tuning), `hyprland` (the Hyprland session beside Plasma).
+Hardware is never set: `nixos/modules/hardware.nix` reads it from the machine. Every
+machine installed here shares one disk layout (`nixos/modules/disk.nix`); a NixOS
+installed otherwise keeps its own disks.
 
 The kernel is the plain NixOS option. `kernels.<source>` is that source's own
-package set (`nixos/modules/kernels.nix`), so any attribute it provides works:
+package set (`nixos/modules/kernels.nix`); `kernels.cachyos.<kernel>` picks the build
+of that kernel made for the machine's CPU (zen4, x86-64-v4/v3/v2, or generic):
 
 ```nix
-boot.kernelPackages = kernels.cachyos.linuxPackages-cachyos-latest-zen4;  # nix-cachyos-kernel
-boot.kernelPackages = kernels.nixos.linux_zen;                            # pkgs.linuxKernel.packages
+boot.kernelPackages = kernels.cachyos.linuxPackages-cachyos-latest;  # nix-cachyos-kernel
+boot.kernelPackages = kernels.nixos.linux_zen;                       # pkgs.linuxKernel.packages
 ```
 
-Unset, a host runs nixpkgs' default kernel.
+Unset, an environment runs nixpkgs' default kernel.
 
 ---
 

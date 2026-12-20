@@ -1,4 +1,4 @@
-# Snapper on every host: snapshots of / and /home, plus pre/post snapshot pairs
+# Snapper on every machine with this repo's disk layout: snapshots of / and /home, plus pre/post snapshot pairs
 # around every `nixos-rebuild switch|test` — the NixOS counterpart of snap-pac,
 # which brackets every pacman transaction on the CachyOS install.
 #
@@ -40,7 +40,8 @@ let
       --description "nixos-rebuild -> $(${pkgs.coreutils}/bin/readlink /run/current-system | ${pkgs.gnused}/bin/sed 's#^/nix/store/##')"
   '';
 in
-{
+# only on this repo's btrfs layout (./disk.nix); an adopted machine keeps its own
+lib.mkIf config.dotfiles.host.disk.managed {
   services.snapper = {
     snapshotRootOnBoot = false;
     configs = {

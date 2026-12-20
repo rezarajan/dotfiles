@@ -1,14 +1,12 @@
-# Development + personal use: gaming, NVIDIA, Plasma.
+# Development + personal use: gaming, media, Plasma.
+# The kernel is CachyOS's, built for this machine's CPU (../../modules/kernels.nix).
 { kernels, ... }:
 
 {
-  imports = [ ./hardware.nix ];
-
-  dotfiles.host = {
-    profiles.dev.enable = true;
-    profiles.personal.enable = true;
-    nvidia.enable = true;
+  dotfiles.host.profiles = {
+    dev.enable = true;
+    personal.enable = true;
   };
 
-  boot.kernelPackages = kernels.cachyos.linuxPackages-cachyos-latest-zen4;
+  boot.kernelPackages = kernels.cachyos.linuxPackages-cachyos-latest;
 }

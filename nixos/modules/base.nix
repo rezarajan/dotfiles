@@ -11,6 +11,8 @@
 
 {
   nixpkgs.overlays = overlays;
+  # the machine's facter report sets it; this is for evaluating without one
+  nixpkgs.hostPlatform = lib.mkOverride 1500 "x86_64-linux";
   nixpkgs.config.allowUnfree = true;
 
   # ── Nix ─────────────────────────────────────────────────────────────────
@@ -32,7 +34,7 @@
   };
 
   # ── Locale ──────────────────────────────────────────────────
-  time.timeZone = lib.mkDefault "America/Port_of_Spain";
+  # no time zone: set it where the machine is (Plasma settings, timedatectl)
   i18n.defaultLocale = "en_GB.UTF-8";
   services.xserver.xkb.layout = "us";
   console.useXkbConfig = true;
@@ -84,8 +86,6 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # `man dotfiles`: how to install or switch hosts (nixos/usage.md)
-    inputs.self.packages.${stdenv.hostPlatform.system}.default.man
     git
     pciutils
     usbutils
