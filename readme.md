@@ -125,6 +125,19 @@ nix --extra-experimental-features 'nix-command flakes' run github:rezarajan/dotf
   (`nixos-rebuild switch`) and nothing else. Every host shares one disk layout, so
   switching never touches the disk.
 
+Before anything is erased, every answer is shown on one screen to review or change.
+Quitting keeps the host and disk choices (never secrets) until reboot, to resume.
+Every question can also be answered up front with `DOTFILES_*` variables, so the
+whole install or switch fits on one line:
+
+```bash
+DOTFILES_HOST=personal nix run github:rezarajan/dotfiles   # switch, no questions
+```
+
+The full usage, including every variable, is [nixos/usage.md](nixos/usage.md). It is
+also the command's own help (`nix run github:rezarajan/dotfiles -- --help`) and, on
+every installed host, `man dotfiles`.
+
 On first login the repo is cloned to `~/git/dotfiles`. From there,
 `nix run ~/git/dotfiles` does the same from your local checkout.
 

@@ -5,6 +5,7 @@
   lib,
   pkgs,
   overlays,
+  inputs,
   ...
 }:
 
@@ -83,6 +84,8 @@
   };
 
   environment.systemPackages = with pkgs; [
+    # `man dotfiles`: how to install or switch hosts (nixos/usage.md)
+    inputs.self.packages.${stdenv.hostPlatform.system}.default.man
     git
     pciutils
     usbutils
