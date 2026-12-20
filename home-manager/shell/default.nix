@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 # Terminal layer: fish config + the animated fastfetch greeting system.
 #
@@ -16,15 +21,64 @@
 #
 # NOTE: config.fish is store-managed now, so tools that append to it
 # (e.g. `lms bootstrap`) will fail — add such lines here instead.
-{
+#
+# The shell is the CachyOS fish setup: cachyos-config.fish (aliases, done
+# notifications, bang-bang) plus the pure prompt, autopair and fzf bindings,
+# which pacman installs system-wide on CachyOS. On NixOS the same upstream
+# config is pinned here and the plugins come from nixpkgs, so the shell is
+# identical on both.
+let
+  nixos = config.lib.dotfiles.nixos;
+
+  cachyosFishConfig = pkgs.stdenvNoCC.mkDerivation {
+    pname = "cachyos-fish-config";
+    version = "16-unstable"; # matches the Arch package cachyos-fish-config 16-1
+    src = pkgs.fetchFromGitHub {
+      owner = "CachyOS";
+      repo = "cachyos-fish-config";
+      rev = "cc78c7f7a8a7a623aaaa9283994b64ce4fc50d6a";
+      hash = "sha256-DIXlxtb5SwpxGTahAXFYKuhIic1TqvnURYAkYadKX9Q=";
+    };
+    installPhase = ''
+      dir=$out/share/cachyos-fish-config
+      mkdir -p $dir
+      cp -r cachyos-config.fish conf.d $dir/
+      substituteInPlace $dir/cachyos-config.fish \
+        --replace-fail /usr/share/cachyos-fish-config $dir
+    '';
+  };
+
+  cachyosConfig =
+    if nixos then
+      "${cachyosFishConfig}/share/cachyos-fish-config/cachyos-config.fish"
+    else
+      "/usr/share/cachyos-fish-config/cachyos-config.fish";
+in
+lib.mkIf config.dotfiles.profiles.dev.enable {
   home.packages = [
     pkgs.figlet
-  ];
+  ]
+  # what pacman's cachyos-fish-config pulls in on CachyOS
+  ++ lib.optionals nixos (
+    with pkgs;
+    [
+      fishPlugins.pure
+      fishPlugins.autopair
+      fzf
+      bat
+      eza
+      fastfetch
+      tealdeer
+    ]
+  );
 
   xdg.configFile = {
     "fish/config.fish" = {
       force = true;
-      source = ./fish/config.fish;
+      text = ''
+        source ${cachyosConfig}
+      ''
+      + builtins.readFile ./fish/config.fish;
     };
 
     "fish/functions/fastfetch-animated.fish" = {

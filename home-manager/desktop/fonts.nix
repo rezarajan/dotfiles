@@ -1,11 +1,16 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 # UI typography: Inter for interface text (screen-first, closest free
 # relative of SF Pro), JetBrains Mono for fixed-width. Rendering is grayscale
 # antialiasing with slight hinting — crisp and identical on any subpixel
 # layout (RGB/BGR/rotated/OLED) and at fractional scales, which per-channel
 # subpixel rendering is not.
-{
+lib.mkIf config.dotfiles.profiles.desktop.enable {
   home.packages = [
     pkgs.inter
     pkgs.jetbrains-mono

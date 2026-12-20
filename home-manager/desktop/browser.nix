@@ -19,15 +19,27 @@
 # ./hyprland.nix) — Chromium reaches the wallet by either route and both
 # now behave identically in both sessions.
 
+#
+# nixpkgs' chromium has no such launcher, so on NixOS the same file is baked
+# into the package's wrapper instead (needs a switch to change there).
+
 let
-  dotfiles = "${config.home.homeDirectory}/git/dotfiles";
-  link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
+  inherit (config.lib.dotfiles) link nixos;
+  # the flags file's own syntax: one flag per line, blank lines and # comments
+  flags = lib.filter (l: l != "" && !lib.hasPrefix "#" l) (
+    map lib.trim (lib.splitString "\n" (builtins.readFile ../../chromium-flags.conf))
+  );
 in
-{
+lib.mkIf config.dotfiles.profiles.desktop.enable {
   # out-of-store so a flag edit takes effect on the next browser launch,
   # with no home-manager switch
   xdg.configFile = {
     "chromium-flags.conf".source = link "chromium-flags.conf";
     "electron-flags.conf".source = link "electron-flags.conf";
+  };
+
+  programs.chromium = lib.mkIf (nixos && config.dotfiles.profiles.gui.enable) {
+    enable = true;
+    commandLineArgs = flags;
   };
 }

@@ -24,6 +24,12 @@
 
 let
   cfg = config.dotfiles.kde;
+  inherit (config.lib.dotfiles) hostBin nixos;
+
+  # Where the system's stock themes and color schemes live: the distro's
+  # /usr/share, or on NixOS the system profile (Plasma's module installs
+  # breeze-gtk and the Breeze color schemes there).
+  sysShare = if nixos then "/run/current-system/sw/share" else "/usr/share";
   themes = builtins.fromJSON (builtins.readFile ./themes.json);
   sel = themes.${cfg.theme};
   allThemes = lib.attrValues themes;
@@ -195,7 +201,7 @@ in
     '';
   };
 
-  config = {
+  config = lib.mkIf config.dotfiles.profiles.desktop.enable {
   # Back up pre-existing unmanaged files/dirs before home-manager links over them
   home.activation.moveManualGruvboxThemeDirs =
     lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
@@ -230,7 +236,7 @@ in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       rid="8019db3d-d55d-4b1c-9752-56534b2d28e7"
       w() {
-        run /usr/bin/kwriteconfig6 --file kwinrulesrc --group "$rid" --key "$1" "$2"
+        run ${hostBin "kwriteconfig6"} --file kwinrulesrc --group "$rid" --key "$1" "$2"
       }
       w Description "Browser/Electron bubbles: undecorated"
       w wmclass "chromium|chrome|thorium|brave|vivaldi|opera|edge|electron"
@@ -240,13 +246,13 @@ in
       w types 3
       w noborder true
       w noborderrule 2
-      cur="$(/usr/bin/kreadconfig6 --file kwinrulesrc --group General --key rules)"
+      cur="$(${hostBin "kreadconfig6"} --file kwinrulesrc --group General --key rules)"
       case ",$cur," in
         *",$rid,"*) ;;
-        *) run /usr/bin/kwriteconfig6 --file kwinrulesrc --group General \
+        *) run ${hostBin "kwriteconfig6"} --file kwinrulesrc --group General \
              --key rules "''${cur:+$cur,}$rid" ;;
       esac
-      /usr/bin/qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
+      ${hostBin "qdbus6"} org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
     '';
 
   # kde-gtk-config owns the mutable GTK configs (settings.ini, ~/.gtkrc-2.0,
@@ -270,7 +276,7 @@ in
   home.activation.gruvboxGtkTheme =
     lib.hm.dag.entryAfter [ "writeBoundary" "kdeThemeSelect" ] ''
       gtk="${lib.head sel.gtk}" kv="" pal="${lib.head sel.gtk}"
-      case "$(/usr/bin/kreadconfig6 --file kdeglobals --group General \
+      case "$(${hostBin "kreadconfig6"} --file kdeglobals --group General \
                 --key ColorScheme 2>/dev/null || true)" in
 ${gtkFor}
       esac
@@ -279,19 +285,19 @@ ${gtkPaletteLink "run"}
       # qt.kde.settings just pinned Kvantum to the SELECTED theme; if the
       # active scheme is another theme's (picked by hand), follow that
       if [ -n "$kv" ]; then
-        run /usr/bin/kwriteconfig6 --file "${config.xdg.configHome}/Kvantum/kvantum.kvconfig" \
+        run ${hostBin "kwriteconfig6"} --file "${config.xdg.configHome}/Kvantum/kvantum.kvconfig" \
           --group General --key theme "$kv"
       fi
-      cur="$(/usr/bin/qdbus6 org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.gtkTheme 2>/dev/null || true)"
+      cur="$(${hostBin "qdbus6"} org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.gtkTheme 2>/dev/null || true)"
       if [ "$cur" = "$theme" ]; then
         : # already selected
       elif [ -n "$cur" ]; then
-        run /usr/bin/qdbus6 org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "$theme"
+        run ${hostBin "qdbus6"} org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "$theme"
       else
         for ver in gtk-3.0 gtk-4.0; do
           ini="${config.xdg.configHome}/$ver/settings.ini"
           grep -qs "^gtk-theme-name=$theme\$" "$ini" || \
-            run /usr/bin/kwriteconfig6 --file "$ini" --group Settings --key gtk-theme-name "$theme"
+            run ${hostBin "kwriteconfig6"} --file "$ini" --group Settings --key gtk-theme-name "$theme"
         done
         rc2="$HOME/.gtkrc-2.0"
         if ! grep -qs "^gtk-theme-name=\"$theme\"\$" "$rc2"; then
@@ -326,14 +332,14 @@ ${gtkPaletteLink "run"}
     lib.hm.dag.entryAfter [ "writeBoundary" "kconfig" "linkGeneration" ] ''
       state="${config.xdg.stateHome}/dotfiles/kde-theme"
       if [ "$(cat "$state" 2>/dev/null)" != "${stamp}" ] \
-         && [ -x /usr/bin/plasma-apply-lookandfeel ]; then
+         && [ -x ${hostBin "plasma-apply-lookandfeel"} ]; then
         variant=0
-        case "$(/usr/bin/kreadconfig6 --file kdeglobals --group General \
+        case "$(${hostBin "kreadconfig6"} --file kdeglobals --group General \
                   --key ColorScheme 2>/dev/null || true)" in
 ${variantFor}
         esac
         if [ "$variant" = 1 ]; then lnf="${lib.elemAt sel.lnf 1}"; else lnf="${lib.elemAt sel.lnf 0}"; fi
-        if run timeout 60 /usr/bin/plasma-apply-lookandfeel -a "$lnf"; then
+        if run timeout 60 ${hostBin "plasma-apply-lookandfeel"} -a "$lnf"; then
           run mkdir -p "$(dirname "$state")"
           run bash -c 'printf "%s\n" "$0" > "$1"' "${stamp}" "$state"
         else
@@ -361,10 +367,10 @@ ${variantFor}
   home.activation.gruvboxColorScheme =
     lib.hm.dag.entryAfter [ "writeBoundary" "kdeThemeSelect" ] ''
       kg="$HOME/.config/kdeglobals"
-      scheme="$(/usr/bin/kreadconfig6 --file kdeglobals --group General \
+      scheme="$(${hostBin "kreadconfig6"} --file kdeglobals --group General \
         --key ColorScheme 2>/dev/null || true)"
       file=""
-      for dir in "${config.xdg.dataHome}/color-schemes" /usr/share/color-schemes; do
+      for dir in "${config.xdg.dataHome}/color-schemes" ${sysShare}/color-schemes; do
         [ -f "$dir/$scheme.colors" ] && file="$dir/$scheme.colors" && break
       done
       if [ -n "$file" ] && [ -f "$kg" ] && ! ${pkgs.gawk}/bin/awk -v kg="$kg" '
@@ -391,14 +397,14 @@ ${variantFor}
         # one. The inlined [Colors:*] apps actually read stay correct across
         # the gap. GtkConfig's own setGtkTheme is no substitute: it rewrites
         # settings.ini and leaves colors.css alone.
-        kw() { timeout 5 /usr/bin/kwriteconfig6 --notify --file kdeglobals \
+        kw() { timeout 5 ${hostBin "kwriteconfig6"} --notify --file kdeglobals \
                  --group General --key ColorScheme "$@" 2>/dev/null || true; }
         kw --delete
         kw "$scheme"
         # and the legacy broadcast, for Qt apps that only watch this one
         # (0 = PaletteChanged)
-        if [ -x /usr/bin/dbus-send ]; then
-          timeout 5 /usr/bin/dbus-send --session --type=signal /KGlobalSettings \
+        if [ -x ${hostBin "dbus-send"} ]; then
+          timeout 5 ${hostBin "dbus-send"} --session --type=signal /KGlobalSettings \
             org.kde.KGlobalSettings.notifyChange int32:0 int32:0 2>/dev/null || true
         fi
       fi
@@ -422,17 +428,17 @@ ${variantFor}
   home.activation.gruvboxBreezeMirror =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       dst="${config.xdg.dataHome}/themes/.breeze-base"
-      if [ -d /usr/share/themes/Breeze/gtk-3.0 ] \
-         && [ -d /usr/share/themes/Breeze-Dark/gtk-3.0 ]; then
+      if [ -d ${sysShare}/themes/Breeze/gtk-3.0 ] \
+         && [ -d ${sysShare}/themes/Breeze-Dark/gtk-3.0 ]; then
         run rm -rf "$dst.new"
         run mkdir -p "$dst.new"
         for variant in Breeze Breeze-Dark; do
-          run cp -aL "/usr/share/themes/$variant" "$dst.new/$variant"
+          run cp -aL --no-preserve=mode "${sysShare}/themes/$variant" "$dst.new/$variant"
         done
         run rm -rf "$dst"
         run mv "$dst.new" "$dst"
       else
-        echo "kde-gruvbox: /usr/share/themes/Breeze{,-Dark} missing — GTK" \
+        echo "kde-gruvbox: ${sysShare}/themes/Breeze{,-Dark} missing — GTK" \
              "apps will fall back to Adwaita; install the distro's" \
              "breeze-gtk" >&2
       fi
@@ -447,8 +453,8 @@ ${variantFor}
   home.activation.gruvboxFlatpakTheming =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       # absolute path: home-manager activation runs without /usr/bin on PATH
-      if [ -x /usr/bin/flatpak ]; then
-        run /usr/bin/flatpak override --user \
+      if [ -x ${hostBin "flatpak"} ]; then
+        run ${hostBin "flatpak"} override --user \
           --filesystem=xdg-data/themes:ro \
           --filesystem=xdg-data/icons:ro \
           --filesystem=xdg-config/gtk-3.0:ro \
@@ -521,11 +527,15 @@ ${variantFor}
   # qt.enable is kept only for qt.kde.settings above, so force both empty:
   # the distro owns the Qt plugin and QML stacks (pacman -S kvantum kio
   # plasma-integration). Empty is safe — Qt falls back to its built-in path.
-  home.sessionSearchVariables = {
+  #
+  # Generic distros only. On NixOS nix IS the distro: the system profile's Qt
+  # plugins (Kvantum, plasma-integration) are the matching build, and NixOS
+  # puts them on QT_PLUGIN_PATH itself — emptying it there would lose them.
+  home.sessionSearchVariables = lib.mkIf (!nixos) {
     QT_PLUGIN_PATH = lib.mkForce [ ];
     QML2_IMPORT_PATH = lib.mkForce [ ];
   };
-  systemd.user.sessionVariables = {
+  systemd.user.sessionVariables = lib.mkIf (!nixos) {
     QT_PLUGIN_PATH = lib.mkForce "";
     QML2_IMPORT_PATH = lib.mkForce "";
   };
@@ -557,7 +567,7 @@ ${variantFor}
     };
     Service = {
       Type = "oneshot";
-      ExecStart = "/usr/bin/systemctl --user unset-environment QT_STYLE_OVERRIDE";
+      ExecStart = "${hostBin "systemctl"} --user unset-environment QT_STYLE_OVERRIDE";
     };
     Install.WantedBy = [ "graphical-session-pre.target" ];
   };
@@ -589,7 +599,7 @@ ${variantFor}
         get() { sed -n "s/^$1=//p" "$ini" | head -n1; }
         put() {
           v="$(get "$2")"
-          [ -n "$v" ] && /usr/bin/gsettings set org.gnome.desktop.interface "$1" "$v"
+          [ -n "$v" ] && ${hostBin "gsettings"} set org.gnome.desktop.interface "$1" "$v"
         }
         case "$(get gtk-application-prefer-dark-theme)" in
           true|1) scheme=prefer-dark ;;
@@ -601,7 +611,7 @@ ${variantFor}
         # one applied via dotfiles.kde.theme. An unknown scheme (a stock
         # Breeze one) leaves the GTK and Kvantum themes alone.
         gtk="" kv="" pal=""
-        case "$(timeout 5 /usr/bin/kreadconfig6 --file kdeglobals --group General \
+        case "$(timeout 5 ${hostBin "kreadconfig6"} --file kdeglobals --group General \
                   --key ColorScheme 2>/dev/null)" in
 ${gtkFor}
         esac
@@ -612,9 +622,9 @@ ${gtkPaletteLink ""}
         # can write — so switching themes has to set it here. Running Qt apps
         # keep their style until restarted; new ones pick it up.
         kvc="$HOME/.config/Kvantum/kvantum.kvconfig"
-        if [ -n "$kv" ] && [ "$(timeout 5 /usr/bin/kreadconfig6 --file "$kvc" \
+        if [ -n "$kv" ] && [ "$(timeout 5 ${hostBin "kreadconfig6"} --file "$kvc" \
                                  --group General --key theme 2>/dev/null)" != "$kv" ]; then
-          timeout 5 /usr/bin/kwriteconfig6 --file "$kvc" --group General --key theme "$kv" || true
+          timeout 5 ${hostBin "kwriteconfig6"} --file "$kvc" --group General --key theme "$kv" || true
         fi
 
         # The GTK theme name has to follow the toggle too, for gtk-2.0's
@@ -625,14 +635,14 @@ ${gtkPaletteLink ""}
         # run finds the theme already correct and changes nothing, so it
         # settles after exactly one extra pass.
         if [ -n "$want" ] && [ "$(get gtk-theme-name)" != "$want" ]; then
-          timeout 5 /usr/bin/qdbus6 org.kde.GtkConfig /GtkConfig \
+          timeout 5 ${hostBin "qdbus6"} org.kde.GtkConfig /GtkConfig \
             org.kde.GtkConfig.setGtkTheme "$want" 2>/dev/null || true
         fi
 
         put icon-theme gtk-icon-theme-name
         put cursor-theme gtk-cursor-theme-name
         put gtk-theme gtk-theme-name
-        /usr/bin/gsettings set org.gnome.desktop.interface color-scheme "$scheme"
+        ${hostBin "gsettings"} set org.gnome.desktop.interface color-scheme "$scheme"
       '';
     in
     {
@@ -656,7 +666,7 @@ ${gtkPaletteLink ""}
   xdg.desktopEntries.systemsettings = {
     name = "System Settings";
     genericName = "System Settings";
-    exec = "/usr/bin/systemsettings";
+    exec = "${hostBin "systemsettings"}";
     icon = "preferences-system";
     categories = [
       "Qt"

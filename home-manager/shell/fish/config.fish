@@ -1,4 +1,4 @@
-source /usr/share/cachyos-fish-config/cachyos-config.fish
+# (the CachyOS base config is sourced above this line by home-manager/shell)
 
 # cachyos aliases tb to termbin (nc termbin.com 9999); drop it so the `tb`
 # command is free to use.
