@@ -21,6 +21,10 @@ One command, two journeys, picked by where it runs:
 
 The hosts are the directories under `nixos/hosts/`.
 
+# CHECKS
+
+Before asking anything, the installer checks that at least 2 GiB of memory is free: less, and the install gets killed halfway (a desktop live ISO on a small VM is the usual cause; the minimal installer leaves far more free). Once a host is picked, it asks the binary caches how much that host installs (metadata only, nothing is downloaded) and offers only disks of at least that size plus a quarter.
+
 # KEYS
 
 Arrow keys move, Enter picks, Esc or Ctrl-C quits. Inside a change made from the review screen, Esc goes back to the review screen instead.

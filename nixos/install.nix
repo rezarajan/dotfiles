@@ -134,7 +134,7 @@ let
         # ── installer: answers ──────────────────────────────────────────────────
         state=''${XDG_RUNTIME_DIR:-/tmp}/dotfiles-install # RAM only, never secrets
         declare -A disk=()                                 # disko name -> device
-        names=() user="" encrypt="" info_host="" passphrase="" hash="" installed=""
+        names=() user="" encrypt="" info_host="" passphrase="" hash="" installed="" need=0
 
         set_disks() { # "a=/dev/x,b=/dev/y" [strict]
           local kv kvs
@@ -151,6 +151,15 @@ let
         cleanup() { rm -f /tmp/luks-passphrase; [ -n "$installed" ] || save; }
         trap cleanup EXIT
         trap 'exit 130' INT TERM
+
+        # ── preflight: memory ───────────────────────────────────────────────────
+        # Evaluating a host and formatting the encrypted disk (cryptsetup's key
+        # derivation alone takes up to 1 GiB) need about 2 GiB free; with less,
+        # the kernel kills the install halfway.
+        human() { numfmt --to=iec-i --suffix=B --format=%.1f "$1"; }
+        free=$(( $(awk '/^MemAvailable:/ { print $2 }' /proc/meminfo) * 1024 ))
+        [ "$free" -ge $((2 * 1024 ** 3)) ] || die "Only $(human "$free") of memory is free; installing needs at least 2 GiB." \
+          "Give this machine more memory, or boot the minimal installer (it has no desktop)."
 
         # resume: only the host and disks were kept; the file is parsed, not run
         if [ -s "$state" ] && [ -t 0 ] && [ -z "''${DOTFILES_YES:-}" ]; then
@@ -193,22 +202,35 @@ let
           keys=$(jq -r '.keys | join(" ")' <<<"$info")
           mapfile -t names < <(jq -r '.disks[]' <<<"$info")
           for n in "''${!disk[@]}"; do printf '%s\n' "''${names[@]}" | grep -qxF -- "$n" || unset "disk[$n]"; done
+
+          # preflight: disk size. A dry run asks the binary caches what the
+          # install would write (metadata only, nothing is downloaded); a disk
+          # needs that plus a quarter for updates, snapshots and /home.
+          local fetch
+          fetch=$(capture "Measuring $host" sh -c '"$@" 2>&1' _ nix build --dry-run "''${nixflags[@]}" \
+            "$flake#nixosConfigurations.$host.config.system.build.toplevel" \
+            --option extra-substituters "$substituters" --option extra-trusted-public-keys "$keys")
+          fetch=$(sed -n 's/.* download, \(.*\) unpacked).*/\1/p' <<<"$fetch" | tr -d ' ' | sed 's/B$//')
+          need=$(( $(numfmt --from=iec-i "''${fetch:-0}") * 5 / 4 ))
           info_host=$host
         }
+        disk_bytes() { lsblk -bdno SIZE "$1"; }
 
         # every disk on the machine except the installer's own
         disk_options() {
           local live
           live=$(lsblk -pno PKNAME "$(findmnt -no SOURCE /iso 2>/dev/null || true)" 2>/dev/null || true)
           # (majors excluded: 1 ram, 2 floppy, 7 loop, 11 cd-rom)
-          lsblk -Jdpo NAME,SIZE,MODEL -e 1,2,7,11 | jq -r --arg live "$live" --arg d "$D" \
-            '.blockdevices[] | select(.name != $live)
-             | "\(.name | . + " " * (16 - length))\(.size | " " * (7 - length) + .)  \(.model // "")\($d)\(.name)"'
+          # (only disks big enough for the host)
+          lsblk -Jbdpo NAME,SIZE,MODEL -e 1,2,7,11 | jq -r --arg live "$live" --arg d "$D" --argjson need "$need" \
+            '.blockdevices[] | select(.name != $live and .size >= $need)
+             | (.size / 1073741824 | floor | tostring + "G") as $size
+             | "\(.name | . + " " * (16 - length))\($size | " " * (7 - length) + .)  \(.model // "")\($d)\(.name)"'
         }
         pick_disk() { # NAME -> device
           local opts o sel=()
           mapfile -t opts < <(disk_options)
-          [ "''${#opts[@]}" -gt 0 ] || die "No disks found."
+          [ "''${#opts[@]}" -gt 0 ] || die "No disk here is big enough for $host: it needs $(human "$need")."
           for o in "''${opts[@]}"; do [ "''${o#*"$D"}" != "''${disk[$1]:-}" ] || sel=(--selected "''${o%%"$D"*}"); done
           gum choose --header "Disk for \"$1\" (everything on it will be erased)" \
             --label-delimiter "$D" "''${sel[@]}" "''${opts[@]}"
@@ -220,6 +242,13 @@ let
           local n
           [ -n "$host" ] || { need DOTFILES_HOST; host=$(pick_host) || exit; }
           load_host
+          for n in "''${!disk[@]}"; do # disks given up front, or resumed
+            [ "$(disk_bytes "''${disk[$n]}")" -lt "$need" ] || continue
+            [ -z "''${DOTFILES_DISKS:-}" ] ||
+              die "DOTFILES_DISKS: ''${disk[$n]} is too small for $host, which needs $(human "$need")."
+            log warn "''${disk[$n]} is too small for $host ($(human "$need") needed); pick another."
+            unset "disk[$n]"
+          done
           for n in "''${names[@]}"; do
             [ -n "''${disk[$n]:-}" ] || { need DOTFILES_DISKS; disk[$n]=$(pick_disk "$n") || exit; }
           done
