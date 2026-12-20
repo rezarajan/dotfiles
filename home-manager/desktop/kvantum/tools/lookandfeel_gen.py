@@ -15,10 +15,9 @@ A package's defaults are three layers, later ones winning key by key:
      a theme that must depart from BASE; a value may be a (dark, light)
      pair. Nested, not tuple-keyed: THEME is exported to themes.json.
 
-Only metadata.json and contents/defaults are written here. Everything else
-a package carries — the panel layout in contents/layouts — lives ONCE in
-../../look-and-feel/.base/ and kde.nix joins it under every package; a
-package that ships its own copy of a file overrides the shared one.
+Only metadata.json and contents/defaults are written here. The packages
+carry no panel layout: the panel is declared in ../../plasma.nix, so
+applying a theme never resets it.
 
 Output: ../../look-and-feel/<id>/ relative to this script.
 """

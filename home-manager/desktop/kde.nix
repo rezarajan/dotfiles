@@ -17,10 +17,8 @@
 # The look-and-feel packages wire the toggle itself: kdeglobals
 # [KDE] DefaultLightLookAndFeel / DefaultDarkLookAndFeel select gruvbox-light /
 # gruvbox, and each package's defaults file applies color scheme, icons, and
-# widget style. Mutable Plasma state (kwinrc Round-Corners radius, panel
-# translucency in plasmashellrc, gtk.css import lines) is snapshotted in
-# ../../kde/ by the backup script rather than managed here, because Plasma
-# rewrites those files at runtime.
+# widget style. Plasma's behaviour (shortcuts, KWin settings, the panel) is
+# ./plasma.nix.
 
 let
   cfg = config.dotfiles.kde;
@@ -154,15 +152,14 @@ let
       ${run} ln -sfn "$pal_want" "$pal_link"
   '';
 
-  # A look-and-feel package: its generated files merged over
-  # look-and-feel/.base (the shared panel layout); a package's own file
-  # wins. COPIED, never symlinkJoin'd: KPackage rejects any file whose real
+  # A look-and-feel package (no panel layout: the panel is ./plasma.nix, so
+  # applying a theme never resets it). COPIED, never symlinkJoin'd: KPackage
+  # rejects any file whose real
   # path leaves the package root, so a symlinked contents/defaults is
   # silently ignored and applying the package writes Breeze's defaults
   # (scheme, icons, cursor) instead.
   lnfPackage = n: pkgs.runCommand "look-and-feel-${n}" { } ''
     mkdir -p $out
-    cp -rL --no-preserve=mode ${./look-and-feel/.base}/. $out/
     cp -rL --no-preserve=mode ${./look-and-feel + "/${n}"}/. $out/
   '';
 
@@ -724,7 +721,6 @@ ${gtkPaletteLink ""}
     # the Papirus themes the overlays inherit every non-folder icon from
     // deploy "icons" (n: "${pkgs.papirus-icon-theme}/share/icons/${n}") [ "Papirus" "Papirus-Dark" "Papirus-Light" ]
     # look-and-feel packages (lookandfeel_gen.py) — the light/dark toggle.
-    # Each is merged over look-and-feel/.base (see lnfPackage).
     // deploy "plasma/look-and-feel" lnfPackage (every "lnf")
     # acrylic plasmashell dialogs/panel/tooltips (plasma_theme_gen.py);
     # selected via [plasmarc][Theme] in the look-and-feel defaults and

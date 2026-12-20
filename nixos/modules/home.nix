@@ -1,7 +1,12 @@
 # The user environment: home-manager as a NixOS module, with the same
 # profiles the standalone configs use (../../home-manager), plus the parts that
 # only work on NixOS (dotfiles.profiles.gui).
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  inputs,
+  ...
+}:
 
 let
   cfg = config.dotfiles.host;
@@ -13,7 +18,10 @@ in
     backupFileExtension = "hm-backup";
 
     users.${cfg.user} = {
-      imports = [ ../../home-manager ];
+      imports = [
+        ../../home-manager
+        inputs.plasma-manager.homeModules.plasma-manager
+      ];
 
       dotfiles = {
         platform = "nixos";

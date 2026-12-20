@@ -9,6 +9,7 @@ in
 {
   imports = [
     ../desktop/kde.nix
+    ../desktop/plasma.nix
     ../desktop/hyprland.nix
     ../desktop/browser.nix
     ../desktop/fonts.nix

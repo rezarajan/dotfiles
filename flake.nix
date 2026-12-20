@@ -30,6 +30,12 @@
     # overridden, so patches and kernel version stay matched (see its README).
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
     taskbook-sh.url = "github:taskbook-sh/taskbook";
+    # KDE Plasma settings (shortcuts, KWin, panels) declared in home-manager
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
   outputs =
@@ -75,7 +81,11 @@
         modules:
         home-manager.lib.homeManagerConfiguration {
           inherit pkgs;
-          modules = [ ./home-manager ] ++ modules;
+          modules = [
+            ./home-manager
+            inputs.plasma-manager.homeModules.plasma-manager
+          ]
+          ++ modules;
         };
 
       hosts = lib.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir ./nixos/hosts));
