@@ -11,7 +11,7 @@
 let
   cfg = config.dotfiles.host;
 in
-lib.mkIf cfg.gaming.enable {
+lib.mkIf cfg.profiles.personal.enable {
   programs.steam = {
     enable = true;
     # Proton-GE shows up in Steam's compatibility-tool list next to Valve's

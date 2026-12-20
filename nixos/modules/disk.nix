@@ -35,15 +35,6 @@ let
 in
 {
   options.dotfiles.host.disk = {
-    device = lib.mkOption {
-      type = lib.types.str;
-      example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S000000000000";
-      description = ''
-        The disk to install onto (it is ERASED by disko at install time).
-        Use a stable /dev/disk/by-id/ path.
-      '';
-    };
-
     encrypt = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -62,7 +53,9 @@ in
 
   config.disko.devices.disk.main = {
     type = "disk";
-    inherit (cfg) device;
+    # The device is given at install time, never stored here:
+    #   disko-install --flake .#<host> --disk main /dev/<disk>
+    # The installed system finds its partitions by label.
     content = {
       type = "gpt";
       partitions = {

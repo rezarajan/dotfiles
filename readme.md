@@ -21,7 +21,7 @@ and the configs, and the distro supplies the rest.
 
 | | Command | What it is |
 | --- | --- | --- |
-| **workstation** | `nixos-rebuild switch --flake .#workstation` | This machine: development + personal, Steam/Proton, CachyOS kernel + sched-ext + ananicy, NVIDIA, Plasma; dual-boots Windows |
+| **workstation** | `nixos-rebuild switch --flake .#workstation` | Development + personal: Steam/Proton, CachyOS kernel, sched-ext + ananicy, NVIDIA, Plasma |
 | **personal** | `nixos-rebuild switch --flake .#personal` | The same box without the dev stack: gaming, media, CachyOS tuning |
 | **dev** | `nixos-rebuild switch --flake .#dev` | Pure development with GUI apps; stock kernel; made to run as a VM |
 | VMs | `nix run .#dev-vm`, `nix run .#vm-workstation`, `.#vm-personal` | Any host in a throwaway QEMU VM, on its real btrfs/snapper disk layout |
@@ -51,7 +51,7 @@ home-manager/             the user environment
   desktop/                KDE/GTK/Kvantum theming (generated, see CLAUDE.md), Hyprland, fonts, browser flags
   dotfiles/               zellij, yazi, zed
 nixos/
-  modules/                base · disk (disko) · snapper · boot · tailscale · desktop · dev · gaming · cachyos · nvidia · vm
+  modules/                base · disk (disko) · snapper · boot · kernels · tuning · tailscale · desktop · dev · gaming · nvidia · vm
   hosts/{dev,personal,workstation}/
 nvim/                     kickstart.nvim + our customizations → nvim/CUSTOMIZING.md
 hypr/ waybar/ rofi/ swaync/ wlogout/ xdg-desktop-portal/   Hyprland session (hypr/readme.md)
@@ -114,7 +114,7 @@ files are seen right away.
 
 ```bash
 nix run ~/git/dotfiles#dev-vm           # login: cascadura / nixos (VM only)
-nix run ~/git/dotfiles#vm-workstation   # this machine's config, CachyOS kernel and all
+nix run ~/git/dotfiles#vm-workstation   # the workstation config, kernel and all
 ```
 
 The VM boots from a disk image formatted by disko exactly like a real install:
@@ -124,18 +124,20 @@ GPU to attach to.
 
 ### Install
 
-From the NixOS installer (or any Linux with Nix), as root. **disko erases the
-disk named in the host's `dotfiles.host.disk.device`**:
+From the NixOS installer, as root. The disk is named on the command line (the repo
+holds no device paths), and **it is erased**:
 
 ```bash
 git clone https://github.com/rezarajan/dotfiles.git /tmp/dotfiles
 echo -n 'your LUKS passphrase' > /tmp/luks-passphrase   # read at install time only
-nix run github:nix-community/disko/latest -- --mode destroy,format,mount \
-  --flake /tmp/dotfiles#workstation
-nixos-install --flake /tmp/dotfiles#workstation --no-root-passwd
-nixos-enter --root /mnt -c 'passwd cascadura'
+nix run github:nix-community/disko/latest#disko-install -- \
+  --flake /tmp/dotfiles#workstation --disk main /dev/nvme0n1 --write-efi-boot-entries
+nixos-enter -c 'passwd cascadura'
 reboot
 ```
+
+Other operating systems on other disks (Windows) stay reachable from the firmware's
+boot menu.
 
 After the first login, clone the repo to `~/git/dotfiles` (the out-of-store config
 links point there) and from then on use:
@@ -163,9 +165,19 @@ doesn't capture. Snapshots are not backups: they live on the same disk.
 
 ### The hosts' knobs
 
-`nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`,
-`gaming` and `cachyos` (both default to `personal`), `cachyos.kernel`, `nvidia`,
-`hyprland` (adds the Hyprland session beside Plasma), `vm`, `disk.{device,encrypt,espSize}`.
+`nixos/modules/options.nix` (`dotfiles.host.*`): `profiles.dev`, `profiles.personal`
+(gaming + responsiveness tuning), `nvidia`, `hyprland` (adds the Hyprland session
+beside Plasma), `vm`, `disk.{encrypt,espSize}`.
+
+The kernel is the plain NixOS option. `kernels.<source>` is that source's own
+package set (`nixos/modules/kernels.nix`), so any attribute it provides works:
+
+```nix
+boot.kernelPackages = kernels.cachyos.linuxPackages-cachyos-latest-zen4;  # nix-cachyos-kernel
+boot.kernelPackages = kernels.nixos.linux_zen;                            # pkgs.linuxKernel.packages
+```
+
+Unset, a host runs nixpkgs' default kernel.
 
 ---
 

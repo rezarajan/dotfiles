@@ -17,7 +17,8 @@
     ./desktop.nix
     ./dev.nix
     ./gaming.nix
-    ./cachyos.nix
+    ./kernels.nix
+    ./tuning.nix
     ./nvidia.nix
     ./vm.nix
   ];
