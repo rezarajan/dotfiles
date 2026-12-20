@@ -1,56 +1,7 @@
 local M = {}
 
-----------------------------------------------------------------------
--- 1. Plugin specifications (lazy.nvim)
---    These get imported from your "plugins" folder the Kickstart way
-----------------------------------------------------------------------
-
-M.plugins = {
-  {
-    'catppuccin/nvim',
-    name = 'catppuccin',
-    priority = 1000,
-    config = function()
-      require('catppuccin').setup {
-        float = {
-          transparent = false, -- enable transparent floating windows
-          solid = false, -- use solid styling for floating windows, see |winborder|
-        },
-      }
-    end,
-  },
-
-  {
-    'folke/tokyonight.nvim',
-    name = 'tokyonight',
-    priority = 1000,
-    lazy = true,
-    config = function() require('tokyonight').setup {} end,
-  },
-
-  {
-    'ellisonleao/gruvbox.nvim',
-    name = 'gruvbox',
-    priority = 1000,
-    lazy = true,
-  },
-  {
-    -- one colorscheme, light/dark follows 'background'
-    'sainnhe/everforest',
-    name = 'everforest',
-    priority = 1000,
-    lazy = true,
-    init = function()
-      vim.g.everforest_background = 'medium' -- matches ghostty "Med" + the desktop theme
-      vim.g.everforest_better_performance = 1
-    end,
-  },
-  {
-    'rose-pine/neovim',
-    name = 'rose-pine',
-    config = function() require('catppuccin').setup {} end,
-  },
-}
+-- Colorscheme helpers + terminal cursor fix. The colorscheme plugins are
+-- installed by plugins/colorschemes.lua (vim.pack).
 
 ----------------------------------------------------------------------
 -- Terminal cursor visibility (gruvbox)
@@ -84,7 +35,7 @@ vim.api.nvim_create_autocmd('ColorScheme', {
 vim.o.guicursor = 'n-v-c-sm:block-Cursor/lCursor,i-ci-ve:ver25-Cursor/lCursor,r-cr-o:hor20-Cursor/lCursor,t:block-blinkon500-blinkoff500-TermCursor'
 
 ----------------------------------------------------------------------
--- 2. Generic API (works with ANY theme)
+-- Generic API (works with ANY theme)
 ----------------------------------------------------------------------
 
 -- Safely apply a colorscheme

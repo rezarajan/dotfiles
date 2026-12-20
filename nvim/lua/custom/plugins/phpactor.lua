@@ -1,3 +1,1 @@
-return {
-  'gbprod/phpactor.nvim',
-}
+vim.pack.add { 'https://github.com/gbprod/phpactor.nvim' }

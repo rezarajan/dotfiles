@@ -1,12 +1,8 @@
 local M = {}
 
-local function current_win(tab)
-  return vim.api.nvim_tabpage_get_win(tab)
-end
+local function current_win(tab) return vim.api.nvim_tabpage_get_win(tab) end
 
-local function current_buf(tab)
-  return vim.api.nvim_win_get_buf(current_win(tab))
-end
+local function current_buf(tab) return vim.api.nvim_win_get_buf(current_win(tab)) end
 
 local function buffer_label(buf)
   local name = vim.api.nvim_buf_get_name(buf)
