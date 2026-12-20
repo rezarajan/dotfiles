@@ -19,7 +19,7 @@ A machine needs three things: an environment (a directory under `nixos/hosts/`, 
 
 # ACTIONS
 
-**Install this machine**, from its NixOS installer (needs memory: the minimal installer and 8 GB):
+**Install this machine**, from its NixOS installer booted in UEFI mode (needs memory: the minimal installer and 8 GB). If the disk already holds an unfinished install, it offers to continue it: the disk is mounted (`mountScript` instead of `diskoScript`) and `nixos-install` reuses every package already on it.
 
 ```
 sudo nixos-facter -o /tmp/facter.json
@@ -29,7 +29,7 @@ sudo env DOTFILES_ROOT=/mnt nixos-install --impure --flake <repo>#<env>
 sudo nixos-enter --root /mnt -c 'passwd <user>'
 ```
 
-**Install another machine**, from anywhere with Nix, onto a machine booted from the installer with a password set (`passwd`). It builds here, so the target needs little memory:
+**Install another machine**, from anywhere with Nix, onto a machine booted from the installer in UEFI mode with a password set (`passwd`). It builds here, so the target needs little memory; an unfinished install is continued the same way (`--disko-mode mount`):
 
 ```
 env DOTFILES_DISK=<disk> DOTFILES_ROOT=<files> nixos-anywhere --flake <repo>#<env> --target-host nixos@<address> \
