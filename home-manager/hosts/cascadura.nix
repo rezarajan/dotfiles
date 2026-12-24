@@ -13,8 +13,8 @@
   dotfiles.hyprland.enable = false;
   dotfiles.hyprland.packages = false;
 
-  # Weekly store cleanup, same policy as the NixOS hosts (nixos/modules/base.nix);
-  # generations from the last 30 days, and always the current one, are kept.
+  # Weekly store cleanup; generations from the last 30 days, and always the
+  # current one, are kept.
   # Paths used only inside Docker sandboxes that mount /nix are invisible to the
   # collector: root them in ~/.local/state/nix/sandbox-gcroots.
   nix.gc = {
