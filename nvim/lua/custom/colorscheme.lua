@@ -41,6 +41,22 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   end,
 })
 
+-- Plain text takes the terminal's own foreground (ghostty fades it like Zed
+-- does), so drop everforest's solid one wherever a group uses it.
+vim.api.nvim_create_autocmd('ColorScheme', {
+  pattern = 'everforest',
+  group = vim.api.nvim_create_augroup('custom-terminal-fg', { clear = true }),
+  callback = function()
+    local plain = vim.api.nvim_get_hl(0, { name = 'Normal' }).fg
+    for name, hl in pairs(vim.api.nvim_get_hl(0, {})) do
+      if plain and hl.fg == plain and not hl.link then
+        hl.fg = nil
+        vim.api.nvim_set_hl(0, name, hl)
+      end
+    end
+  end,
+})
+
 ----------------------------------------------------------------------
 -- Generic API (works with ANY theme)
 ----------------------------------------------------------------------
