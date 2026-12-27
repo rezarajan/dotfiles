@@ -33,7 +33,7 @@ hl.config({
         inactive_opacity = 1.0,
 
         -- acrylic: blur behind the translucent bar/menus and any app that
-        -- ships transparency (ghostty at 0.96)
+        -- ships transparency (ghostty at 0.87)
         blur = {
             enabled = true,
             size = 8,

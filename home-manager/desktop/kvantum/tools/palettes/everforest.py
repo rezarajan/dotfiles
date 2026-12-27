@@ -164,3 +164,33 @@ LIGHT = {
 
 METRICS = _ref.METRICS
 PLASMA = _ref.PLASMA
+
+# ------------------------------------------------------------- terminal
+# Ghostty matches Zed's "Everforest {Light,Dark} Soft (blur)" (extension
+# everforest-blur.json), so terminal and editor read as one surface: the
+# SOFT backgrounds, Zed's ANSI mapping (black is a surface tint, white is
+# the foreground) and its window alpha, 0xdd.
+TERMINAL_OPACITY = round(0xDD / 255, 2)
+
+
+def _term(bg, fg, black, bright_black, hues, cursor, selection):
+    red, green, yellow, blue, magenta, cyan = hues
+    normal = (black, red, green, yellow, blue, magenta, cyan, fg)
+    return {
+        "background": bg, "foreground": fg,
+        "cursor-color": cursor, "cursor-text": bg,
+        "selection-background": selection, "selection-foreground": fg,
+        "palette": normal + (bright_black,) + normal[1:],
+    }
+
+
+TERMINAL = {
+    "everforest-soft-dark": _term(
+        "#333c43", DK["fg"], "#293136", DK["grey1"],
+        [DK[c] for c in ("red", "green", "yellow", "blue", "purple", "aqua")],
+        DK["red"], "#5c3f4f"),
+    "everforest-soft-light": _term(
+        "#f3ead3", LT["fg"], "#e5dfc5", LT["grey1"],
+        [LT[c] for c in ("red", "green", "yellow", "blue", "purple", "aqua")],
+        "#e66868", "#e1e4bd"),
+}
