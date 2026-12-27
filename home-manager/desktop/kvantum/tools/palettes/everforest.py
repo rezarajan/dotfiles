@@ -169,8 +169,11 @@ PLASMA = _ref.PLASMA
 # Ghostty matches Zed's "Everforest {Light,Dark} Soft (blur)" (extension
 # everforest-blur.json), so terminal and editor read as one surface: the
 # SOFT backgrounds, Zed's ANSI mapping (black is a surface tint, white is
-# the foreground) and its window alpha, 0xdd.
-TERMINAL_OPACITY = round(0xDD / 255, 2)
+# the foreground). Zed's theme paints at alpha 0xdd, but the window it
+# composites ends up at 235/255 (measured on a Zed 1.33 window: color
+# contribution = color * 0xdd, alpha 0.92), so both numbers are needed.
+TERMINAL_PAINT = 0xDD / 255
+TERMINAL_OPACITY = 0.92
 
 
 def _term(bg, fg, black, bright_black, hues, cursor, selection):

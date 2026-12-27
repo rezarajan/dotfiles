@@ -8,7 +8,7 @@ theme = dark:everforest-soft-dark,light:everforest-soft-light
 # ------------------------------------------------------------
 # Acrylic window
 # ------------------------------------------------------------
-# Zed's window alpha (0xdd, set by the theme files together with the
+# Zed's measured window alpha (0.92, set by the theme files together with the
 # background it was computed for) over real compositor blur (ghostty >= 1.4
 # speaks ext-background-effect-v1). Work stays legible:
 # background-opacity-cells defaults to false, so cells with explicit
