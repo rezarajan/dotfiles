@@ -20,19 +20,26 @@ local cursor_colors = {
   light = { bg = '#654735', fg = '#fbf1c7' },
 }
 
+-- Only gruvbox needs that. Every other scheme leaves guicursor without a
+-- highlight group, so the terminal's own cursor color applies.
+local shapes = 'n-v-c-sm:block%s,i-ci-ve:ver25%s,r-cr-o:hor20%s,t:block-blinkon500-blinkoff500-TermCursor'
+local owned = '-Cursor/lCursor'
+
+vim.o.guicursor = shapes:format('', '', '')
+
 vim.api.nvim_create_autocmd('ColorScheme', {
-  pattern = 'gruvbox',
   group = vim.api.nvim_create_augroup('custom-cursor-color', { clear = true }),
-  callback = function()
+  callback = function(event)
+    if event.match ~= 'gruvbox' then
+      vim.o.guicursor = shapes:format('', '', '')
+      return
+    end
     local c = cursor_colors[vim.o.background] or cursor_colors.dark
     vim.api.nvim_set_hl(0, 'Cursor', { bg = c.bg, fg = c.fg })
     vim.api.nvim_set_hl(0, 'lCursor', { link = 'Cursor' })
+    vim.o.guicursor = shapes:format(owned, owned, owned)
   end,
 })
-
--- The default 'guicursor' names no highlight group for normal/insert, so
--- the Cursor colors above would never reach the terminal without this.
-vim.o.guicursor = 'n-v-c-sm:block-Cursor/lCursor,i-ci-ve:ver25-Cursor/lCursor,r-cr-o:hor20-Cursor/lCursor,t:block-blinkon500-blinkoff500-TermCursor'
 
 ----------------------------------------------------------------------
 -- Generic API (works with ANY theme)

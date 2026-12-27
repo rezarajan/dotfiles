@@ -19,5 +19,9 @@ require('catppuccin').setup {
 require('rose-pine').setup {}
 
 -- one colorscheme, light/dark follows 'background'
-vim.g.everforest_background = 'medium' -- matches ghostty "Med" + the desktop theme
+-- Same surface as the terminal: ghostty's everforest-soft-* themes have these
+-- exact 'soft' backgrounds, and leaving nvim's background unset lets the
+-- terminal's translucency and blur show through.
+vim.g.everforest_background = 'soft'
+vim.g.everforest_transparent_background = 2
 vim.g.everforest_better_performance = 1
