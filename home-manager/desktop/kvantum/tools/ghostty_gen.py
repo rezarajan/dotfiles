@@ -69,16 +69,19 @@ if themes:
         rgb = ", ".join(str(int(colors["background"][i:i + 2], 16))
                         for i in (1, 3, 5))
         # the inner boxes around the headerbar paint an opaque background
-        # of their own; only the headerbar may tint the bar
+        # of their own; only the headerbar may tint the bar. The tab overview
+        # page (.overview) is left alone
         css.append(f"""@media (prefers-color-scheme: {mode}) {{
   window headerbar {{
     background: rgba({rgb}, {module.TERMINAL_OPACITY});
     box-shadow: none;
   }}
   window headerbar windowhandle, window headerbar windowhandle:backdrop,
-  window taboverview revealer, window taboverview revealer > *,
-  window taboverview windowhandle, window taboverview box,
-  window taboverview widget {{
+  window taboverview > :not(.overview) revealer,
+  window taboverview > :not(.overview) revealer > *,
+  window taboverview > :not(.overview) windowhandle,
+  window taboverview > :not(.overview) box,
+  window taboverview > :not(.overview) widget {{
     background: transparent;
     box-shadow: none;
   }}

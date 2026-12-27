@@ -5,9 +5,11 @@
     box-shadow: none;
   }
   window headerbar windowhandle, window headerbar windowhandle:backdrop,
-  window taboverview revealer, window taboverview revealer > *,
-  window taboverview windowhandle, window taboverview box,
-  window taboverview widget {
+  window taboverview > :not(.overview) revealer,
+  window taboverview > :not(.overview) revealer > *,
+  window taboverview > :not(.overview) windowhandle,
+  window taboverview > :not(.overview) box,
+  window taboverview > :not(.overview) widget {
     background: transparent;
     box-shadow: none;
   }
@@ -18,9 +20,11 @@
     box-shadow: none;
   }
   window headerbar windowhandle, window headerbar windowhandle:backdrop,
-  window taboverview revealer, window taboverview revealer > *,
-  window taboverview windowhandle, window taboverview box,
-  window taboverview widget {
+  window taboverview > :not(.overview) revealer,
+  window taboverview > :not(.overview) revealer > *,
+  window taboverview > :not(.overview) windowhandle,
+  window taboverview > :not(.overview) box,
+  window taboverview > :not(.overview) widget {
     background: transparent;
     box-shadow: none;
   }
