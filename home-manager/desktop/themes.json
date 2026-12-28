@@ -33,7 +33,7 @@
       "Gruvbox Dark",
       "Gruvbox Light"
     ],
-    "opacity": 0.72
+    "opacity": 0.92
   },
   "rose-pine": {
     "title": "Rosé Pine",
@@ -74,7 +74,7 @@
       "back": "#286983",
       "glyph": "#191724"
     },
-    "opacity": 0.72
+    "opacity": 0.92
   },
   "everforest": {
     "title": "Everforest",
@@ -115,6 +115,6 @@
       "back": "#8da101",
       "glyph": "#30393f"
     },
-    "opacity": 0.72
+    "opacity": 0.92
   }
 }

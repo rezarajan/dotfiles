@@ -18,7 +18,7 @@ def frames(n, extra=None):
 M = palette.METRICS
 
 COMMON = {
-    "%General": {"reduce_window_opacity": str(round(100 * (1 - palette.PLASMA["dialog"][0]))),
+    "%General": {"reduce_window_opacity": str(round(100 * (1 - palette.WINDOW_OPACITY))),
                  "attach_active_tab": "false", "progressbar_thickness": "4",
                  "slider_width": "4", "spread_menuitems": "false",
                  "menu_blur_radius": "8", "tooltip_blur_radius": "8",

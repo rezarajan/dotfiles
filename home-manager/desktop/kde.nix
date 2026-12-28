@@ -36,7 +36,7 @@ let
   blurClasses = [ "chromium" "md.obsidian.Obsidian" "obsidian" ];
   # translucent by themselves, but ask for no blur behind their headerbar
   selfTranslucent = [ "com.mitchellh.ghostty" "io.github.lgse.Strata" ];
-  # Strata takes the desktop's window opacity as a percentage of transparency
+  # the window opacity as a percentage, for KWin and Strata
   opacityPercent = builtins.floor (sel.opacity * 100 + 0.5);
   allThemes = lib.attrValues themes;
   # every theme's (dark, light) pair of some kind, flattened

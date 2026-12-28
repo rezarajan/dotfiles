@@ -64,10 +64,10 @@ for name in palette.PALETTES:
 run("hyprland_gen.py", palette.ACTIVE_PALETTE)
 
 
-# "opacity": how see-through application windows are, the same as the bar's
-# popups; kde.nix applies it to the apps the generators cannot theme
+# "opacity": how opaque application windows are; kde.nix applies it to the apps
+# the generators cannot theme
 themes = {name.replace("_", "-"):
-          {**module.THEME, "opacity": module.PLASMA["dialog"][0]}
+          {**module.THEME, "opacity": palette.WINDOW_OPACITY}
           for name in palette.PALETTES
           for module in [importlib.import_module(f"palettes.{name}")]}
 out = HERE.parents[1] / "themes.json"

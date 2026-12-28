@@ -26,6 +26,10 @@ import importlib
 import os
 
 ACTIVE_PALETTE = "gruvbox_dragon"
+
+# How opaque the backgrounds of application windows are. The bar and its popups
+# have their own, thinner alphas (PLASMA).
+WINDOW_OPACITY = 0.92   # what Zed composites at with its theme as shipped
 PALETTES = ("gruvbox_dragon", "rose_pine", "everforest")
 
 NAME = os.environ.get("PALETTE") or ACTIVE_PALETTE
