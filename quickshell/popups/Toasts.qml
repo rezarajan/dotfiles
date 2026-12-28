@@ -18,7 +18,9 @@ PanelWindow {
     color: "transparent"
     visible: shown.length > 0 || leaving.running
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "acrylic-toasts"
+    // KWin reads the window type from this. As "dock" it is left alone; anything
+    // it takes for a normal window it scales in from the centre of the screen.
+    WlrLayershell.namespace: "dock"
 
     // they step aside while a panel is open
     readonly property var shown: Panel.popup === "" ? Notifs.toasts : []

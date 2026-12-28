@@ -37,20 +37,24 @@ PanelWindow {
     // the same width either side of the clock keeps it centred
     readonly property real side: Math.max(track.visible ? track.width : 0, transport.visible ? transport.width : 0)
     readonly property real cluster: clock.width + 2 * (side + 10)
-    readonly property real openWidth: Math.max(680, cluster + 24)
+    readonly property real openWidth: 2 * Math.ceil(Math.max(680, cluster + 24) / 2)
     // stops where the side pills do, so windows keep the same gap below it
     readonly property real strip: Theme.barHeight + Theme.gap
     readonly property real flare: 16                                 // shoulders into the edge
     Binding { target: Panel; property: "hubWidth"; value: hub.cluster + 2 * hub.flare }
 
-    // the island's size, animated once and shared by the shape, blur and content
-    property real bodyWidth: open ? openWidth : cluster
-    property real bodyHeight: open ? strip + tabRow.height + pages.height + 14 : strip
-    property real corner: open ? 28 : 18
-    Behavior on bodyWidth { Move {} }
-    Behavior on bodyHeight { Move {} }
-    Behavior on corner { Move {} }
-    readonly property real left: Math.round((width - bodyWidth) / 2)
+    // Only opening and closing are animated. At rest the island is sized by its
+    // contents directly, so it never trails behind a title that changes width.
+    property real spread: open ? 1 : 0
+    Behavior on spread { Move {} }
+    readonly property real bodyWidth: cluster + (openWidth - cluster) * spread
+    readonly property real bodyHeight: strip + (tabRow.height + pages.height + 14) * spread
+    readonly property real corner: 18 + 10 * spread
+    // whole pixels about a fixed centre: rounding edge and width separately
+    // makes the far edge and the contents wobble while the island grows
+    readonly property real half: Math.round(bodyWidth / 2)
+    readonly property real span: 2 * half
+    readonly property real left: Math.round(width / 2) - half
 
     // what the bar's chips expect of the window they sit in
     readonly property real tipY: strip + Theme.gap + 4
@@ -63,7 +67,7 @@ PanelWindow {
     // the shape, as blur: the body, plus each shoulder minus its quarter circle
     BackgroundEffect.blurRegion: Region {
         x: hub.left; y: 0
-        width: Math.round(hub.bodyWidth); height: Math.round(hub.bodyHeight)
+        width: hub.span; height: Math.round(hub.bodyHeight)
         bottomLeftRadius: hub.corner; bottomRightRadius: hub.corner
         Region {
             x: hub.left - hub.flare; y: 0; width: hub.flare; height: hub.flare
@@ -73,10 +77,10 @@ PanelWindow {
             }
         }
         Region {
-            x: hub.left + Math.round(hub.bodyWidth); y: 0; width: hub.flare; height: hub.flare
+            x: hub.left + hub.span; y: 0; width: hub.flare; height: hub.flare
             Region {
                 shape: RegionShape.Ellipse; intersection: Intersection.Subtract
-                x: hub.left + Math.round(hub.bodyWidth); y: 0; width: 2 * hub.flare; height: 2 * hub.flare
+                x: hub.left + hub.span; y: 0; width: 2 * hub.flare; height: 2 * hub.flare
             }
         }
     }
@@ -92,7 +96,7 @@ PanelWindow {
     Item {
         id: island
         x: hub.left - hub.flare
-        width: Math.round(hub.bodyWidth) + 2 * hub.flare
+        width: hub.span + 2 * hub.flare
         height: Math.round(hub.bodyHeight)
 
         Shape {
@@ -125,7 +129,7 @@ PanelWindow {
         Item {
             x: hub.flare
             y: hub.strip
-            width: Math.round(hub.bodyWidth)
+            width: hub.span
             height: Math.max(0, parent.height - y)
             clip: true
 
@@ -179,7 +183,8 @@ PanelWindow {
                         x: hub.page * tabRow.cell + (tabRow.cell - width) / 2
                         width: 64; height: 3; topLeftRadius: 3; topRightRadius: 3
                         color: Theme.accent
-                        Behavior on x { Move {} }
+                        // slide between tabs only; opening lands on the tab directly
+                        Behavior on x { enabled: hub.spread === 1; Move {} }
                     }
                 }
 
@@ -190,10 +195,10 @@ PanelWindow {
                     width: parent.width
                     height: [media, calendar][hub.page].implicitHeight
                     clip: true
-                    Behavior on height { Move {} }
+                    Behavior on height { enabled: hub.spread === 1; Move {} }
                     Row {
                         x: -hub.page * pages.width
-                        Behavior on x { Move {} }
+                        Behavior on x { enabled: hub.spread === 1; Move {} }
                         MediaPage { id: media; width: pages.width; active: hub.open && hub.page === 0 }
                         CalendarPage { id: calendar; width: pages.width }
                     }

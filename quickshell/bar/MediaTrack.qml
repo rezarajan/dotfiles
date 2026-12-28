@@ -33,7 +33,6 @@ Pill {
             anchors.verticalCenter: parent.verticalCenter
             maxWidth: 180
             width: implicitWidth
-            Behavior on width { Move {} }
             text: Media.player?.trackTitle || Media.player?.identity || ""
         }
         Item { width: 2; height: 1 }

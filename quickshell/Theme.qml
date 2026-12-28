@@ -65,9 +65,9 @@ Singleton {
     readonly property int radius: 12
 
     // motion: quick for hover, emphasised for anything that travels
-    readonly property int quick: 120
-    readonly property int move: 320
-    readonly property int slow: 420
+    readonly property int quick: 90
+    readonly property int move: 200
+    readonly property int slow: 260
     readonly property var curve: [0.2, 0.0, 0.0, 1.0, 1.0, 1.0]
 
     function schemeIn(text) {

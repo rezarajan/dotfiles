@@ -15,9 +15,8 @@ Rectangle {
     border.color: bare ? "transparent" : Theme.hairline
     Behavior on color { Fade {} }
     visible: row.implicitWidth > 0
-    Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.move; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curve }
-    }
+    // no width animation of its own: the chips inside already animate, and a
+    // second one on top trails behind them and lets the contents spill out
     Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter

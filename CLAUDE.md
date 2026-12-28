@@ -352,6 +352,9 @@ supplies GUI apps).
   load. Theme.qml animates one number and blends colours from it.
 - The color scheme is in `kdedefaults/kdeglobals` after a global theme is
   applied, not in `kdeglobals`: read both.
+- KWin takes a layer surface's window type from its namespace; an unknown one is
+  a normal window, so each newly mapped popup got the Scale effect (it flew in
+  from the lower left). Surfaces that map on demand use `"dock"`.
 - An unmapped window never lays out its views: drive `visible` from the model,
   not from a ListView's `count`.
 - Test in a nested session, which has its own bus (so it can own
@@ -365,9 +368,10 @@ supplies GUI apps).
 
 **Window blur**
 - KDE-Rounded-Corners is deliberately off (harsh edges); don't re-enable it.
-- `kde/abi-rebuild/` (installed with `sudo install.sh`) is a pacman hook that
-  rebuilds Better Blur DX and Quickshell when KWin or Qt moves past them. It
-  runs as root: recipes are pinned and installed root-owned, built as nobody.
+- Quickshell, like Better Blur DX, is ABI-bound: after a Qt update the distro
+  package may lag (Quickshell warns "built against Qt ...") until it is
+  rebuilt. No rebuild hooks or helper scripts in this repo: the user wants it
+  to stay dotfiles.
 - Chromium and Electron cannot request blur: `kde/better-blur-dx/` (a KWin
   effect replacing stock blur) forces it by window class, and a window rule
   adds the translucency. It is ABI-bound to KWin: after every KWin update run
