@@ -30,15 +30,20 @@ PopupWindow {
     anchor.window: bar
     anchor.rect.x: item ? bar.centre(item) - implicitWidth / 2 : 0
     anchor.rect.y: bar.tipY ?? bar.implicitHeight + 4
-    implicitWidth: label.implicitWidth + 24
-    implicitHeight: label.implicitHeight + 14
+    readonly property int side: 24                  // room for the shadow
+    implicitWidth: label.implicitWidth + 24 + 2 * side
+    implicitHeight: label.implicitHeight + 14 + side
+    mask: Region {}                                 // the margin must not take clicks
     color: "transparent"
     BackgroundEffect.blurRegion: Region { item: card; radius: Theme.radius }
 
+    Shadow { x: card.x; width: card.width; height: card.height; visible: card.height > 1 }
+
     Rectangle {
         id: card
-        width: parent.width
-        height: Math.round(parent.height * tip.reveal)
+        x: tip.side
+        width: parent.width - 2 * tip.side
+        height: Math.round((label.implicitHeight + 14) * tip.reveal)
         clip: true
         radius: Theme.radius
         color: Theme.popup

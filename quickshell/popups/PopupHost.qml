@@ -54,6 +54,12 @@ PanelWindow {
     }
     Shortcut { sequence: "Escape"; onActivated: Panel.close() }
 
+    Shadow {
+        x: card.x; y: card.y; width: card.width; height: card.height
+        radius: card.radius
+        visible: card.height > 1
+    }
+
     Rectangle {
         id: card
         readonly property real fullWidth: loader.item?.implicitWidth ?? 320

@@ -93,6 +93,16 @@ PanelWindow {
     }
     Shortcut { sequence: "Escape"; onActivated: Panel.close() }
 
+    // only once it drops: at rest the island is part of the bar. It starts above
+    // the screen so that just the lower corners are rounded.
+    Shadow {
+        x: hub.left; y: -hub.corner
+        width: hub.span; height: Math.round(hub.bodyHeight) + hub.corner
+        radius: hub.corner
+        opacity: hub.spread
+        visible: hub.spread > 0
+    }
+
     Item {
         id: island
         x: hub.left - hub.flare

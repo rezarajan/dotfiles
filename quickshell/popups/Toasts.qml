@@ -12,7 +12,8 @@ import qs.services
 PanelWindow {
     id: window
     anchors { top: true }              // unanchored sideways: centred
-    implicitWidth: 380
+    readonly property int side: 24                  // room for the shadows
+    implicitWidth: 408
     implicitHeight: 720
     exclusiveZone: 0
     color: "transparent"
@@ -64,7 +65,7 @@ PanelWindow {
     readonly property bool footed: expanded || stacked
     readonly property real total: layout.bottom + (footed ? 36 : 0)
 
-    mask: Region { width: window.width; height: flick.height }
+    mask: Region { width: window.width; height: Math.min(window.total, window.height) }
     // one region per card, the last one for the footer pill
     BackgroundEffect.blurRegion: Region { regions: blurs.instances }
     Variants {
@@ -89,12 +90,31 @@ PanelWindow {
     Flickable {
         id: flick
         width: parent.width
-        height: Math.min(window.total, window.height)
-        contentHeight: window.total
+        height: window.total > 0 ? Math.min(window.total + window.side, window.height) : 0
+        contentHeight: window.total + window.side
         boundsBehavior: Flickable.StopAtBounds
-        interactive: window.expanded && window.total > window.height
+        interactive: window.expanded && window.total + window.side > window.height
         clip: true
         HoverHandler { id: hover }
+
+        Repeater {
+            model: cards.count
+            Shadow {
+                required property int index
+                readonly property var card: { window.revision; return cards.itemAt(index); }
+                z: -100                             // behind the whole stack
+                x: card?.x ?? 0; y: card?.y ?? 0
+                width: card?.width ?? 0; height: card?.height ?? 0
+                opacity: card?.opacity ?? 0
+                visible: height > 1
+            }
+        }
+        Shadow {
+            z: -100
+            x: footer.x; y: footer.y; width: footer.width; height: footer.height
+            radius: footer.radius
+            visible: footer.visible
+        }
 
         Repeater {
             id: cards
@@ -112,7 +132,7 @@ PanelWindow {
                 contentOpacity: slot.depth ? 0 : 1
                 z: -index
 
-                x: 10 + 12 * Math.min(slot.depth, 2)
+                x: window.side + 12 * Math.min(slot.depth, 2)
                 width: window.width - 2 * x
                 y: slot.y
                 height: slot.h

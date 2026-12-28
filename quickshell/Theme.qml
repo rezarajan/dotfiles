@@ -51,6 +51,7 @@ Singleton {
     readonly property color panel: Qt.alpha(bg, t.panelAlpha ?? 0.65)
     readonly property color popup: Qt.alpha(bg, t.popupAlpha ?? 0.72)
     readonly property color hairline: Qt.alpha(fg, 0.08)
+    readonly property color shadow: Qt.rgba(0, 0, 0, 0.3)    // under floating panes
     // tiles and rows drawn on top of the acrylic stay translucent
     readonly property color tile: Qt.alpha(fg, 0.07)
     readonly property color tileHover: Qt.alpha(fg, 0.13)
