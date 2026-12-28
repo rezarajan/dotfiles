@@ -37,9 +37,8 @@ def roles(P):
         edit_fill=(col["field"], A["edit_fill"]),
         edit_border=(fg, A["edit_border"]),
         edit_focus_border=(accent, A["edit_focus"]),
-        tab_n=((fg, A["tab_fill"]), (fg, A["tab_border"])),
-        tab_f=((fg, A["tab_hov"]), (fg, A["tab_border"])),
-        tab_t=((col["tab_active"], A["tab_active"]), (fg, A["tab_active_border"])),
+        tab_hov=(fg, A["tab_hov"]),
+        tab_active=(fg, A["tab_active"]),
         frame_fill=(fg, A["frame_fill"]), frame_border=(fg, A["frame_border"]),
         item_hov=(fg, A["item_hov"]), item_prs=(accent, A["item_prs"]),
         item_sel=(accent, A["item_sel"]),
@@ -220,6 +219,79 @@ def ninepatch(sheet, eid, r, fill, border, border_sides=("top", "bottom", "left"
                 src.set("id", f"{eid}-{name}-{j}")
 
 
+def folder_tab(sheet, eid, fill, line=None, baseline=None, separator=None):
+    """Nine-patch of a folder tab (Obsidian's shape): rounded top corners and
+    feet that flare outward into the bar's baseline. `line` outlines it;
+    `baseline` and `separator` are what a tab that is not current draws.
+
+    Kvantum scales each tile's BOUNDING BOX into place, so every tile starts
+    with an invisible rect of its full size.
+    """
+    T, F = 12, 6          # tile size; flare, which is also the corner radius
+
+    def tile(name, w, h):
+        g = sheet.group(f"{eid}-{name}" if name else eid, w, h)
+        add_rect(g, 0, 0, w, h, "#000000", 0.0)
+        return g
+
+    def shape(g, ops, paint, mirror):
+        if mirror:
+            ops = [(o[0], (T - o[1][0], o[1][1])) if o[0] in ("M", "L")
+                   else ("A", o[1], o[2], 1 - o[3], (T - o[4][0], o[4][1]))
+                   if o[0] == "A" else o for o in ops]
+        add_path(g, ops, *paint)
+
+    g = tile(None, C, C)
+    if fill:
+        add_rect(g, 0, 0, C, C, *fill)
+    g = tile("top", C, T)
+    if fill:
+        add_rect(g, 0, W if line else 0, C, T - (W if line else 0), *fill)
+    if line:
+        add_rect(g, 0, 0, C, W, *line)
+    g = tile("bottom", C, T)
+    if fill:
+        add_rect(g, 0, 0, C, T, *fill)
+    if baseline:
+        add_rect(g, 0, T - W, C, W, *baseline)
+
+    for side, mirror in (("left", False), ("right", True)):
+        g = tile(side, T, C)
+        edge = F + (W if line else 0)
+        if fill:
+            add_rect(g, 0 if mirror else edge, 0, T - edge, C, *fill)
+        if line:
+            add_rect(g, T - edge if mirror else F, 0, W, C, *line)
+        if separator and mirror:
+            add_rect(g, T - W, 0, W, C, *separator)
+
+        g = tile("top" + side, T, T)
+        inset = W if line else 0
+        if fill:
+            shape(g, [("M", (F + inset, T)), ("L", (F + inset, F)),
+                      ("A", F - inset, F - inset, 1, (T, inset)),
+                      ("L", (T, T)), ("Z",)], fill, mirror)
+        if line:
+            shape(g, [("M", (F, T)), ("L", (F, F)), ("A", F, F, 1, (T, 0)),
+                      ("L", (T, W)), ("A", F - W, F - W, 0, (F + W, F)),
+                      ("L", (F + W, T)), ("Z",)], line, mirror)
+
+        g = tile("bottom" + side, T, T)
+        turn = T - W - F
+        if fill:
+            shape(g, [("M", (F + inset, 0)), ("L", (F + inset, turn)),
+                      ("A", F + inset, F + inset, 1, (0, T - W + inset)),
+                      ("L", (0, T)), ("L", (T, T)), ("L", (T, 0)), ("Z",)],
+                  fill, mirror)
+        if line:
+            shape(g, [("M", (F, 0)), ("L", (F, turn)),
+                      ("A", F, F, 1, (0, T - W)), ("L", (0, T)),
+                      ("A", F + W, F + W, 0, (F + W, turn)),
+                      ("L", (F + W, 0)), ("Z",)], line, mirror)
+        if baseline:
+            add_rect(g, 0, T - W, T, W, *baseline)
+
+
 def single(sheet, eid, w, h, draw):
     g = sheet.group(eid, w, h)
     draw(g)
@@ -340,26 +412,27 @@ def build_nodes(P):
                  P["shadow"], 4)
     shadow_frame(s, "tooltip-shadow", 12, 4, 8, menu_fill, P["menu_border"],
                  P["shadow"], 3)
-    ninepatch(s, "menuitem-normal", 5, None, None)
+    ninepatch(s, "menuitem-normal", 6, None, None)
     # Kvantum maps State_Selected (hover) to "toggled"; "pressed" is click
-    ninepatch(s, "menuitem-pressed", 5, P["mitem_sel"], None)
-    ninepatch(s, "menuitem-toggled", 5, P["mitem_sel"], None)
-    ninepatch(s, "menuitem-focused", 5, P["mitem_sel"], None)
+    ninepatch(s, "menuitem-pressed", 6, P["mitem_sel"], None)
+    ninepatch(s, "menuitem-toggled", 6, P["mitem_sel"], None)
+    ninepatch(s, "menuitem-focused", 6, P["mitem_sel"], None)
     ninepatch(s, "menubar-normal", 0, None, P["hairline"], border_sides=("bottom",))
     ninepatch(s, "menubaritem-focused", 5, P["mbar_hov"], None)
     ninepatch(s, "menubaritem-pressed", 5, P["mbar_prs"], None)
     ninepatch(s, "menubaritem-toggled", 5, P["mbar_prs"], None)
 
-    ninepatch(s, "itemview-focused", 4, P["item_hov"], None)
-    ninepatch(s, "itemview-pressed", 4, P["item_prs"], None)
-    ninepatch(s, "itemview-toggled", 4, P["item_sel"], None)
+    ninepatch(s, "itemview-focused", 6, P["item_hov"], None)
+    ninepatch(s, "itemview-pressed", 6, P["item_prs"], None)
+    ninepatch(s, "itemview-toggled", 6, P["item_sel"], None)
 
-    for st, key in (("normal", "tab_n"), ("focused", "tab_f"), ("toggled", "tab_t")):
-        f, b = P[key]
-        ninepatch(s, f"tab-{st}", 6, f, b)
-        ninepatch(s, f"floating-tab-{st}", 6, f, b)
+    for prefix in ("tab", "floating-tab"):
+        folder_tab(s, f"{prefix}-normal", None, baseline=P["hairline"],
+                   separator=P["hairline"])
+        folder_tab(s, f"{prefix}-focused", P["tab_hov"], baseline=P["hairline"])
+        folder_tab(s, f"{prefix}-toggled", P["tab_active"], line=P["hairline"])
     ninepatch(s, "tabframe-normal", 8, P["frame_fill"], P["frame_border"], junct=True)
-    ninepatch(s, "tabBarFrame-normal", 0, None, None)
+    ninepatch(s, "tabBarFrame-normal", 0, None, P["hairline"], border_sides=("bottom",))
     ninepatch(s, "dock-normal", 8, P["frame_fill"], P["frame_border"])
     ninepatch(s, "dock-focused", 8, P["frame_fill"], P["frame_border"])
     ninepatch(s, "common-normal", 0, None, P["hairline"])

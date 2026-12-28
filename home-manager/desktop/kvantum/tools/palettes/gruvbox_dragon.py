@@ -89,7 +89,6 @@ DARK = dict(
         field=G["dark0_hard"],       # input fields
         popup=G["dark0_hard"],       # menu / tooltip body
         press=G["black"],            # pressed-surface tint
-        tab_active=G["light1"],      # active tab fill
         handle=G["light1"],          # slider handle
         handle_hover=G["light0"],
         ring=G["black"],             # slider handle outline
@@ -122,11 +121,11 @@ DARK = dict(
         btn_fill=0.07, btn_border=0.16, hov_fill=0.12, hov_border=0.55,
         press=0.25, prs_border=0.12, tgl_fill=0.28, tgl_border=0.55,
         edit_fill=0.50, edit_border=0.14, edit_focus=0.80,
-        tab_fill=0.05, tab_border=0.10, tab_hov=0.09,
-        tab_active=0.14, tab_active_border=0.18,
+        tab_hov=0.09,
+        tab_active=0.06,
         frame_fill=0.04, frame_border=0.10,
         item_hov=0.07, item_prs=0.28, item_sel=0.35,
-        mitem_hov=0.12, mitem_sel=0.90, shadow=0.22,
+        mitem_hov=0.12, mitem_sel=0.28, shadow=0.22,
         mbar_hov=0.10, mbar_prs=0.16, hairline=0.12,
         groove=0.15, bar_dis=0.20,
         sb_n=0.28, sb_f=0.45, sb_p=0.80,
@@ -143,7 +142,6 @@ LIGHT = dict(
         field=G["light0_hard"],
         popup=G["light0"],
         press=G["dark1"],
-        tab_active=G["light0_hard"],
         handle=G["light0_hard"],
         handle_hover=G["light0_hard"],
         ring=G["dark1"],
@@ -176,11 +174,11 @@ LIGHT = dict(
         btn_fill=0.06, btn_border=0.14, hov_fill=0.10, hov_border=0.60,
         press=0.16, prs_border=0.12, tgl_fill=0.30, tgl_border=0.60,
         edit_fill=0.75, edit_border=0.18, edit_focus=0.90,
-        tab_fill=0.04, tab_border=0.09, tab_hov=0.08,
-        tab_active=0.90, tab_active_border=0.16,
+        tab_hov=0.05,
+        tab_active=0.05,
         frame_fill=0.03, frame_border=0.09,
         item_hov=0.06, item_prs=0.30, item_sel=0.40,
-        mitem_hov=0.10, mitem_sel=0.90, shadow=0.16,
+        mitem_hov=0.10, mitem_sel=0.32, shadow=0.16,
         mbar_hov=0.08, mbar_prs=0.14, hairline=0.12,
         groove=0.12, bar_dis=0.20,
         sb_n=0.30, sb_f=0.50, sb_p=0.80,

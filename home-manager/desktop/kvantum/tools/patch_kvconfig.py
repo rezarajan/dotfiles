@@ -35,13 +35,12 @@ COMMON = {
         "min_height": M["control_min_height"],
     }),
     "Focus": frames(3),
-    "Tab": frames(6),
+    "Tab": frames(12, {"text.margin.top": "0",
+                       "text.margin.bottom": "0"}),
     "TabFrame": frames(8),
     "ToolTip": frames(12),
     "Menu": frames(12),
-    "MenuItem": frames(5, {"text.margin.left": "6", "text.margin.right": "6",
-                           "text.press.color": palette.ON_ACCENT,
-                           "text.toggle.color": palette.ON_ACCENT}),
+    "MenuItem": frames(6, {"text.margin.left": "6", "text.margin.right": "6"}),
     "MenuBarItem": frames(5),
     "ItemView": frames(int(M["itemview_frame"])),
     "Slider": frames(2),
@@ -52,9 +51,18 @@ COMMON = {
     "Dock": frames(8),
 }
 
-# full Qt palette tables come from the shared palette module
-DARK_COLORS = {"GeneralColors": dict(palette.DARK["qt"])}
-LIGHT_COLORS = {"GeneralColors": dict(palette.LIGHT["qt"])}
+def colors(P):
+    """Full Qt palette tables, plus the menu text states: the highlight is a
+    faint accent tint over the menu body, so text on it keeps the normal
+    foreground instead of the on-accent one."""
+    fg = P["colors"]["fg"]
+    return {"GeneralColors": dict(P["qt"]),
+            "MenuItem": {f"text.{s}.color": fg
+                         for s in ("focus", "press", "toggle")}}
+
+
+DARK_COLORS = colors(palette.DARK)
+LIGHT_COLORS = colors(palette.LIGHT)
 
 DARK_REPLACES = [
     ("#d8dee978", "#ebdbb278"),

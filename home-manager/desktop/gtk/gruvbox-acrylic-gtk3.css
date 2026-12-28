@@ -22,15 +22,15 @@ menu,
 menu menuitem,
 .menu menuitem,
 .context-menu menuitem {
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 5px 8px;
 }
 
 menu menuitem:hover,
 .menu menuitem:hover,
 .context-menu menuitem:hover {
-  background-color: @theme_selected_bg_color_breeze;
-  color: @theme_selected_fg_color_breeze;
+  background-color: alpha(@theme_selected_bg_color_breeze, 0.30);
+  color: @theme_fg_color_breeze;
 }
 
 popover,
