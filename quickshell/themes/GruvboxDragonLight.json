@@ -12,7 +12,7 @@
   "neutral": "#af3a03",
   "positive": "#79740e",
   "link": "#427b58",
-  "panelAlpha": 0.92,
-  "popupAlpha": 0.92,
+  "panelAlpha": 0.65,
+  "popupAlpha": 0.72,
   "otherLookAndFeel": "gruvbox"
 }

@@ -36,6 +36,8 @@ let
   blurClasses = [ "chromium" "md.obsidian.Obsidian" "obsidian" ];
   # translucent by themselves, but ask for no blur behind their headerbar
   selfTranslucent = [ "com.mitchellh.ghostty" "io.github.lgse.Strata" ];
+  # Strata takes the desktop's window opacity as a percentage of transparency
+  opacityPercent = builtins.floor (sel.opacity * 100 + 0.5);
   allThemes = lib.attrValues themes;
   # every theme's (dark, light) pair of some kind, flattened
   every = kind: lib.concatMap (t: t.${kind}) allThemes;
@@ -329,7 +331,8 @@ in
       conf="${config.xdg.configHome}/strata/settings.toml"
       if [ -f "$conf" ]; then
         for kv in "element_glow = false" "transparency_enabled = true" \
-          "background_transparency = 8" "raised_surface_transparency = 8" \
+          "background_transparency = ${toString (100 - opacityPercent)}" \
+          "raised_surface_transparency = ${toString (100 - opacityPercent)}" \
           "frosted_glass = true" "unfocused_transparency_multiplier = 1.0"; do
           key=''${kv%% *}
           if grep -q "^$key = " "$conf"; then

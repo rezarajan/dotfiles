@@ -12,7 +12,7 @@
   "neutral": "#f57d26",
   "positive": "#8da101",
   "link": "#3a94c5",
-  "panelAlpha": 0.92,
-  "popupAlpha": 0.92,
+  "panelAlpha": 0.65,
+  "popupAlpha": 0.72,
   "otherLookAndFeel": "everforest"
 }

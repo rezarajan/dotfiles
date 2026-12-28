@@ -30,10 +30,9 @@ for i, P in enumerate((palette.DARK, palette.LIGHT)):
         "neutral": s["neutral"],
         "positive": s["positive"],
         "link": s["link"],
-        # as opaque as the windows around the bar (Ghostty, KDE apps): any
-        # thinner and the wallpaper tints it away from the palette
-        "panelAlpha": 0.92,
-        "popupAlpha": 0.92,
+        # the acrylic alphas of the Plasma surfaces these replace
+        "panelAlpha": palette.PLASMA["panel"][0],
+        "popupAlpha": palette.PLASMA["dialog"][0],
         "otherLookAndFeel": T["lnf"][1 - i],
     }
     path = OUT / f"{T['scheme'][i]}.json"

@@ -15,7 +15,7 @@ palette = 12=#7fbbb3
 palette = 13=#d699b6
 palette = 14=#83c092
 palette = 15=#d3c6aa
-background = #2e363d
+background = #2a3136
 foreground = #bdb39b
 cursor-color = #e67e80
 cursor-text = #333c43
@@ -23,4 +23,4 @@ selection-background = #5c3f4f
 selection-foreground = #d3c6aa
 window-titlebar-background = #30393f
 window-titlebar-foreground = #d3c6aa
-background-opacity = 0.92
+background-opacity = 0.72
