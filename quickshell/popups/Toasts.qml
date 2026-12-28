@@ -157,11 +157,12 @@ PanelWindow {
                 onDismissed: leave(true)
                 onExpandRequested: window.expanded = true
                 Timer {
-                    // seconds or milliseconds, the server reports either way
+                    // seconds or milliseconds, the server reports either way.
+                    // 0 means persistent (KDE's network login notice): stay.
                     readonly property real t: toast.note?.expireTimeout ?? 0
                     interval: t > 0 ? (t < 1000 ? t * 1000 : t) : 6000
                     // cards in the deck wait their turn
-                    running: !window.hovering && !window.expanded && toast.slot.depth === 0 && toast.note?.urgency !== 2
+                    running: t !== 0 && !window.hovering && !window.expanded && toast.slot.depth === 0 && toast.note?.urgency !== 2
                     onTriggered: toast.leave(false)
                 }
             }
