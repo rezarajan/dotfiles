@@ -32,17 +32,17 @@
   // slightly firmer borders and scrollbar, in Everforest's own tones
   "theme_overrides": {
     "Everforest Light Soft (blur)": {
-      "border": "#b9c0abdd",
-      "border.variant": "#b9c0abdd",
-      "pane_group.border": "#b9c0abdd",
+      "border": "#d8d3badd",
+      "border.variant": "#d8d3badd",
+      "pane_group.border": "#d8d3badd",
       "scrollbar.thumb.background": "#a6b0a0dd",
       "scrollbar.thumb.border": "#a6b0a0dd",
       "scrollbar.thumb.hover_background": "#939f91dd"
     },
     "Everforest Dark Soft (blur)": {
-      "border": "#4d5960dd",
-      "border.variant": "#4d5960dd",
-      "pane_group.border": "#4d5960dd",
+      "border": "#434f55dd",
+      "border.variant": "#434f55dd",
+      "pane_group.border": "#434f55dd",
       "scrollbar.thumb.background": "#5d6b66dd",
       "scrollbar.thumb.border": "#5d6b66dd",
       "scrollbar.thumb.hover_background": "#7a8478dd"
