@@ -8,11 +8,14 @@ import QtQuick
 Singleton {
     id: root
 
+    // Stopped means nothing is loaded: Chromium stays on the bus like that after
+    // the tab closes. Paused players stay.
     // Chromium is on the bus twice: its own player and plasma-browser-integration's,
     // which has the artwork. Keep that one. They share a process, not a title (the
     // native one can append the site name), so the title is only the fallback.
     readonly property var players: {
-        const all = Mpris.players.values.filter(p => !p.dbusName.endsWith("playerctld"));
+        const all = Mpris.players.values.filter(p => !p.dbusName.endsWith("playerctld")
+            && p.playbackState !== MprisPlaybackState.Stopped);
         const integrated = all.filter(p => p.dbusName.includes("plasma-browser-integration"));
         const mirrors = (q, p) => p.dbusName.endsWith(".instance" + q.metadata["kde:pid"])
             || (q.trackTitle !== "" && p.trackTitle.startsWith(q.trackTitle));
