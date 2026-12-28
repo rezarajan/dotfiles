@@ -29,6 +29,7 @@
 # identical on both.
 let
   nixos = config.lib.dotfiles.nixos;
+  fromDistro = config.dotfiles.fishFromDistro;
 
   cachyosFishConfig = pkgs.stdenvNoCC.mkDerivation {
     pname = "cachyos-fish-config";
@@ -49,22 +50,31 @@ let
   };
 
   cachyosConfig =
-    if nixos then
-      "${cachyosFishConfig}/share/cachyos-fish-config/cachyos-config.fish"
+    if fromDistro then
+      "/usr/share/cachyos-fish-config/cachyos-config.fish"
     else
-      "/usr/share/cachyos-fish-config/cachyos-config.fish";
+      "${cachyosFishConfig}/share/cachyos-fish-config/cachyos-config.fish";
 in
 # Always on, whatever the profiles: every host's user gets the same shell and
 # editor (a personal-only NixOS host has no dev profile, and config.fish
 # itself needs zoxide).
 {
-  programs.zoxide.enable = true;
+  options.dotfiles.fishFromDistro = lib.mkOption {
+    type = lib.types.bool;
+    default = !nixos;
+    description = ''
+      The distro installs cachyos-fish-config and its plugins (CachyOS). Set
+      to false on other distros to take them from nixpkgs, as NixOS does.
+    '';
+  };
+
+  config.programs.zoxide.enable = true;
 
   # the editor everywhere ($EDITOR, home.nix); out-of-store, so edits apply on
   # the next launch and vim.pack writes nvim-pack-lock.json back into the repo
-  xdg.configFile."nvim".source = config.lib.dotfiles.link "nvim";
+  config.xdg.configFile."nvim".source = config.lib.dotfiles.link "nvim";
 
-  home.packages = [
+  config.home.packages = [
     pkgs.figlet
     pkgs.neovim
   ]
@@ -80,7 +90,7 @@ in
     ]
   )
   # what pacman's cachyos-fish-config pulls in on CachyOS
-  ++ lib.optionals nixos (
+  ++ lib.optionals (!fromDistro) (
     with pkgs;
     [
       fishPlugins.pure
@@ -93,7 +103,7 @@ in
     ]
   );
 
-  xdg.configFile = {
+  config.xdg.configFile = {
     "fish/config.fish" = {
       force = true;
       text = ''

@@ -32,7 +32,9 @@ let
   sel = themes.${cfg.theme};
 
   # Better Blur DX (not in the distro repos) and the windows it force-blurs
-  betterBlur = "${if nixos then "/run/current-system/sw/lib" else "/usr/lib"}/qt6/plugins/kwin/effects/plugins/better_blur_dx.so";
+  betterBlur = "${
+    if nixos then "/run/current-system/sw/lib/qt-6" else "/usr/lib/qt6"
+  }/plugins/kwin/effects/plugins/better_blur_dx.so";
   blurClasses = [ "chromium" "md.obsidian.Obsidian" "obsidian" ];
   # translucent by themselves, but ask for no blur behind their headerbar
   selfTranslucent = [ "com.mitchellh.ghostty" "io.github.lgse.Strata" ];

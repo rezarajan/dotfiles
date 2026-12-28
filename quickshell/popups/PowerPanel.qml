@@ -17,7 +17,8 @@ Item {
 
     function run(cmd) { Quickshell.execDetached(cmd); Panel.close(); }
     // Plasma's own confirmation screens
-    function prompt(what) { run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "prompt" + what]); }
+    function prompt(what) { run(["busctl", "--user", "call", "org.kde.LogoutPrompt", "/LogoutPrompt",
+        "org.kde.LogoutPrompt", "prompt" + what]); }
 
     Column {
         id: column

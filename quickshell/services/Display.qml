@@ -136,8 +136,8 @@ Singleton {
 
     // KWin's own shortcut, so the state stays KWin's
     function toggleNight() {
-        Quickshell.execDetached(["qdbus6", "org.kde.kglobalaccel", "/component/kwin",
-            "org.kde.kglobalaccel.Component.invokeShortcut", "Toggle Night Color"]);
+        Quickshell.execDetached(["busctl", "--user", "call", "org.kde.kglobalaccel",
+            "/component/kwin", "org.kde.kglobalaccel.Component", "invokeShortcut", "s", "Toggle Night Color"]);
         probe.restart();
     }
     Timer { id: probe; interval: 400; onTriggered: night.running = true }

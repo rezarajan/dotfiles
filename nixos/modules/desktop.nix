@@ -34,6 +34,9 @@ in
   };
   hardware.bluetooth.enable = true;
   services.power-profiles-daemon.enable = true;
+  # monitor brightness over DDC/CI, for the bar's Display tab
+  hardware.i2c.enable = true;
+  users.users.${cfg.user}.extraGroups = [ "i2c" ];
   programs.kdeconnect.enable = true;
   services.gvfs.enable = true; # gvfs + gvfs-smb
   services.usbmuxd.enable = true; # iPhones, with ifuse
@@ -63,6 +66,7 @@ in
     ifuse
     # Plasma add-ons
     kurve # luisbocanegra.audio.visualizer panel widget
+    (callPackage ../pkgs/better-blur-dx.nix { })
     (callPackage ../pkgs/smart-video-wallpaper-reborn.nix { })
     (callPackage ../pkgs/window-title-reborn.nix { }) # the panel's window title (home-manager/desktop/plasma.nix)
     # gsettings for the portal sync unit (home-manager/desktop/kde.nix)

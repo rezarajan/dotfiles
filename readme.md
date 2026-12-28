@@ -35,6 +35,11 @@ Every NixOS host shares:
 
 ---
 
+**Setting up another machine** (NixOS, another distro, or without Nix):
+[docs/install.md](docs/install.md).
+
+---
+
 ## Layout
 
 ```
@@ -85,7 +90,7 @@ The checkout must therefore live at `~/git/dotfiles` (or set `dotfiles.repo`).
 Needs Nix with flakes. The distro provides the desktop session, the GUI apps and the
 Qt plugin stack (`pacman -S kvantum kio plasma-integration breeze-gtk`; see CLAUDE.md
 for why nix must never supply those here). The KDE session's bar also needs
-`pacman -S quickshell cava`.
+`pacman -S quickshell cava ddcutil`.
 
 ```bash
 git clone git@github.com:rezarajan/dotfiles.git ~/git/dotfiles
@@ -200,7 +205,7 @@ notifications. `home-manager/desktop/quickshell.nix` runs it as `acrylic-bar.ser
 `dotfiles.kde.bar = "plasma"` keeps the KDE panel instead.
 
 Panels are keyboard reachable through
-`qs -c acrylic ipc call panel toggle media|calendar|control|volume|network|bluetooth|notifications|menu`.
+`qs -c acrylic ipc call panel toggle media|calendar|control|volume|network|bluetooth|display|power|notifications|menu`.
 
 #### Removing the KDE panel
 

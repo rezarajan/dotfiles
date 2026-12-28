@@ -1,8 +1,9 @@
-{ ... }:
+{ config, lib, ... }:
 
 {
-  home.username = "cascadura";
-  home.homeDirectory = "/home/cascadura";
+  # a machine with another user name overrides this one line
+  home.username = lib.mkDefault "cascadura";
+  home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
 
   # cloned to dotfiles.repo (~/git/dotfiles) on first login if missing
   dotfiles.remote = "https://github.com/rezarajan/dotfiles.git";
