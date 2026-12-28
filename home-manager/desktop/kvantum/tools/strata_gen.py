@@ -5,6 +5,7 @@ Strata gives the desktop's colors and still follows the light/dark switch."""
 from pathlib import Path
 
 import palette
+from colormix import mix
 
 OUT = Path(__file__).resolve().parents[2] / "strata" / "themes"
 
@@ -15,13 +16,6 @@ IDS = {
     "rose_pine": ("rose-pine", "rose-pine-dawn"),
     "everforest": ("everforest", "everforest-light-medium"),
 }
-
-
-def mix(a, b, t):
-    """`a` with share `t` of `b`."""
-    return "#" + "".join(
-        f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}"
-        for i in (1, 3, 5))
 
 
 OUT.mkdir(parents=True, exist_ok=True)

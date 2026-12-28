@@ -53,6 +53,7 @@ nixos/
   hosts/{dev,personal,workstation}/
 nvim/                     kickstart.nvim + our customizations → nvim/CUSTOMIZING.md
 hypr/ waybar/ rofi/ swaync/ wlogout/ xdg-desktop-portal/   Hyprland session (hypr/readme.md)
+quickshell/               the KDE session's top bar (replaces the Plasma panel)
 ghostty/ starship/ freeze/ pipewire/ chromium-flags.conf electron-flags.conf
 kde/                      snapshot of Plasma's mutable state (kde-backup-script.sh); restore by hand
 ```
@@ -83,7 +84,8 @@ The checkout must therefore live at `~/git/dotfiles` (or set `dotfiles.repo`).
 
 Needs Nix with flakes. The distro provides the desktop session, the GUI apps and the
 Qt plugin stack (`pacman -S kvantum kio plasma-integration breeze-gtk`; see CLAUDE.md
-for why nix must never supply those here).
+for why nix must never supply those here). The KDE session's bar also needs
+`pacman -S quickshell cava`.
 
 ```bash
 git clone git@github.com:rezarajan/dotfiles.git ~/git/dotfiles
@@ -188,6 +190,17 @@ One design system (Gruvbox Dragon / Everforest / Rosé Pine, acrylic, light + da
 generated from `home-manager/desktop/kvantum/tools/palettes/` onto KDE, GTK, Qt and the
 Hyprland stack. `CLAUDE.md` explains the rules and the pitfalls; `hypr/readme.md` covers
 the Hyprland session.
+
+### The bar (KDE session)
+
+`quickshell/` replaces the Plasma top panel: desktops, window title and global menu,
+clock and calendar, media, tray, memory, and a control centre. It also serves desktop
+notifications. `home-manager/desktop/quickshell.nix` runs it as `acrylic-bar.service`;
+`dotfiles.kde.bar = "plasma"` keeps the KDE panel instead.
+
+After the first switch, remove the old panel once (right-click it, *Show Panel
+Configuration*, *Remove Panel*). Panels are keyboard reachable through
+`qs -c acrylic ipc call panel toggle media|control|notifications|calendar|menu`.
 
 ---
 

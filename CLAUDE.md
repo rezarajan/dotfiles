@@ -337,6 +337,25 @@ supplies GUI apps).
 - The headerbar is only translucent if the boxes around it are cleared too;
   keep those selectors out of `taboverview > .overview`.
 
+**Quickshell (the KDE bar, `quickshell/`)**
+- The window list and global menu come from `org.kde.taskmanager`; KWin
+  grants it only through `org.quickshell.desktop`
+  (`X-KDE-Wayland-Interfaces`), matched on the executable's real path. An
+  empty title area means that match failed.
+- Blur is requested by region (ext-background-effect), so it follows an
+  item's geometry but not its opacity or scale: animate size and position of
+  blurred surfaces, fade only their content.
+- A `Behavior` inside a `pragma Singleton` object crashes Quickshell 0.3.2 at
+  load. Theme.qml animates one number and blends colours from it.
+- The color scheme is in `kdedefaults/kdeglobals` after a global theme is
+  applied, not in `kdeglobals`: read both.
+- An unmapped window never lays out its views: drive `visible` from the model,
+  not from a ListView's `count`.
+- Test in a nested session, which has its own bus (so it can own
+  notifications): `XDG_CONFIG_HOME=<copy> XDG_CURRENT_DESKTOP=KDE
+  dbus-run-session -- kwin_wayland --virtual --socket t --exit-with-session
+  <script>`, then `spectacle -b -n -f -o shot.png` from the script.
+
 **Window blur**
 - Chromium and Electron cannot request blur: `kde/better-blur-dx/` (a KWin
   effect replacing stock blur) forces it by window class, and a window rule

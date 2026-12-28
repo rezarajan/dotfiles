@@ -1,0 +1,18 @@
+{
+  "dark": true,
+  "bg": "#181616",
+  "surface": "#272421",
+  "surfaceHover": "#36322c",
+  "fg": "#ebdbb2",
+  "fgDim": "#377375",
+  "accent": "#689d6a",
+  "accentAlt": "#83a598",
+  "onAccent": "#fbf1c7",
+  "negative": "#da4453",
+  "neutral": "#f67400",
+  "positive": "#27ae60",
+  "link": "#8ec07c",
+  "panelAlpha": 0.65,
+  "popupAlpha": 0.72,
+  "otherLookAndFeel": "gruvbox-light"
+}

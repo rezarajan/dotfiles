@@ -11,6 +11,7 @@ palette.PALETTES (each into its own THEME names, side by side):
   6. Cursor theme pair    -> ../../cursors/<name>/
   7. Look-and-feel pair   -> ../../look-and-feel/<id>/
   -  Strata themes      -> ../../strata/themes/
+  -  Quickshell tokens  -> <repo>/quickshell/themes/
   -  Ghostty themes       -> <repo>/ghostty/themes/ (TERMINAL palettes)
 plus ../../themes.json, every palette's THEME names keyed by option value
 (module name, "_" -> "-"): kde-gruvbox.nix reads it to deploy them all and
@@ -44,7 +45,7 @@ import palette  # noqa: E402
 KDE = ("colorscheme_gen.py", "kvantum_seed.py", "acrylic_gen.py",
        "patch_kvconfig.py", "plasma_theme_gen.py", "gtk_theme_gen.py",
        "cursor_gen.py", "lookandfeel_gen.py", "ghostty_gen.py",
-       "strata_gen.py")
+       "strata_gen.py", "quickshell_gen.py")
 
 
 def run(script, name):

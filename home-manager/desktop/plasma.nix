@@ -89,7 +89,8 @@ lib.mkIf config.dotfiles.profiles.desktop.enable {
       };
     };
 
-    panels = [
+    # ./quickshell.nix replaces this panel unless dotfiles.kde.bar says plasma
+    panels = lib.mkIf (config.dotfiles.kde.bar == "plasma") [
       {
         location = "top";
         height = 33;

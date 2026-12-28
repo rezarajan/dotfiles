@@ -1,0 +1,18 @@
+{
+  "dark": true,
+  "bg": "#191724",
+  "surface": "#272533",
+  "surfaceHover": "#353341",
+  "fg": "#e0def4",
+  "fgDim": "#908caa",
+  "accent": "#31748f",
+  "accentAlt": "#9ccfd8",
+  "onAccent": "#e0def4",
+  "negative": "#eb6f92",
+  "neutral": "#f6c177",
+  "positive": "#9ccfd8",
+  "link": "#9ccfd8",
+  "panelAlpha": 0.65,
+  "popupAlpha": 0.72,
+  "otherLookAndFeel": "rose-pine-dawn"
+}
