@@ -28,17 +28,14 @@ Item {
         width: parent.width - 32
         spacing: 10
 
-        Label { text: Qt.formatDate(clock.date, "dddd"); color: Theme.accent; font.weight: Font.DemiBold }
-        Label { text: Qt.formatDate(clock.date, "d MMMM yyyy"); font.pixelSize: 22; font.weight: Font.DemiBold }
-
         Item {
             width: parent.width; height: 32
             Swap { x: 4; height: parent.height; width: 180; text: Qt.formatDate(root.month, "MMMM yyyy") }
             Row {
                 anchors.right: parent.right
-                IconButton { size: 32; icon: "󰅁"; onClicked: root.go(-1) }
-                IconButton { size: 32; icon: "󰃭"; onClicked: root.go(-root.offset) }
-                IconButton { size: 32; icon: "󰅂"; onClicked: root.go(1) }
+                IconButton { size: 32; tip: "Previous month"; icon: "󰅁"; onClicked: root.go(-1) }
+                IconButton { size: 32; tip: "Today"; icon: "󰃭"; onClicked: root.go(-root.offset) }
+                IconButton { size: 32; tip: "Next month"; icon: "󰅂"; onClicked: root.go(1) }
             }
         }
 

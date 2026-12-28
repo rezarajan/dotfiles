@@ -1,4 +1,4 @@
-// The global menu: submenus open as columns to the right.
+// A window or tray menu: submenus open as columns to the right.
 import QtQuick
 import qs
 import qs.components
@@ -73,7 +73,7 @@ Item {
                             onTriggered: {
                                 if (entry.modelData.submenu && entry.modelData.enabled) {
                                     if (!entry.open) AppMenu.openSub(entry.modelData.id, level.index + 1);
-                                } else AppMenu.stack = AppMenu.stack.slice(0, level.index + 1);
+                                } else AppMenu.closeFrom(level.index + 1);
                             }
                         }
                         MouseArea {

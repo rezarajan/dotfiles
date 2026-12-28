@@ -15,8 +15,8 @@ Item {
         anchors.rightMargin: 16
         y: 16
         spacing: 4
-        IconButton { size: 32; icon: Notifs.dnd ? "󰂛" : "󰂚"; on: Notifs.dnd; onClicked: Notifs.dnd = !Notifs.dnd }
-        IconButton { size: 32; icon: "󰩹"; enabled: Notifs.count > 0; onClicked: Notifs.clear() }
+        IconButton { size: 32; tip: "Do not disturb"; icon: Notifs.dnd ? "󰂛" : "󰂚"; on: Notifs.dnd; onClicked: Notifs.dnd = !Notifs.dnd }
+        IconButton { size: 32; tip: "Clear all"; icon: "󰩹"; enabled: Notifs.count > 0; onClicked: Notifs.clear() }
     }
 
     ListView {

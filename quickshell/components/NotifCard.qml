@@ -92,6 +92,7 @@ Rectangle {
         anchors.margins: 6
         size: 24
         icon: "󰅖"
+        tip: "Dismiss"
         opacity: area.containsMouse || hovering.hovered ? 1 : 0
         onClicked: card.dismissed()
     }

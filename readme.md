@@ -194,13 +194,38 @@ the Hyprland session.
 ### The bar (KDE session)
 
 `quickshell/` replaces the Plasma top panel: desktops, window title and global menu,
-clock and calendar, media, tray, memory, and a control centre. It also serves desktop
+tray, memory, and a control centre. In the middle, one island hangs from the top edge with the track, clock and
+transport; a click grows it into Media and Calendar tabs (`popups/Hub.qml`). It also serves desktop
 notifications. `home-manager/desktop/quickshell.nix` runs it as `acrylic-bar.service`;
 `dotfiles.kde.bar = "plasma"` keeps the KDE panel instead.
 
-After the first switch, remove the old panel once (right-click it, *Show Panel
-Configuration*, *Remove Panel*). Panels are keyboard reachable through
-`qs -c acrylic ipc call panel toggle media|control|notifications|calendar|menu`.
+Panels are keyboard reachable through
+`qs -c acrylic ipc call panel toggle media|calendar|control|network|bluetooth|notifications|menu`.
+
+#### Removing the KDE panel
+
+Home Manager does not remove an existing panel. Back up its configuration first:
+
+```sh
+mkdir -p ~/.local/share/kde-panel-backup
+cp -n ~/.config/{plasma-org.kde.plasma.desktop-appletsrc,plasmashellrc} ~/.local/share/kde-panel-backup/
+```
+
+`cp -n` keeps an earlier backup; delete that folder to take a fresh one. Then
+right-click the panel, *Show Panel Configuration*, *Delete Panel*. Until then the
+Plasma panel keeps serving notifications.
+
+#### Restoring it
+
+```sh
+systemctl --user stop acrylic-bar plasma-plasmashell
+cp ~/.local/share/kde-panel-backup/{plasma-org.kde.plasma.desktop-appletsrc,plasmashellrc} ~/.config/
+systemctl --user start plasma-plasmashell
+```
+
+This also reverts wallpaper and desktop widget changes made since the backup. To
+keep the panel, set `dotfiles.kde.bar = "plasma"` and `home-manager switch`;
+otherwise the Quickshell bar starts again at the next login.
 
 ---
 

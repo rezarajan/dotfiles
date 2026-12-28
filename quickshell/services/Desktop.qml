@@ -16,7 +16,11 @@ Singleton {
     property var active: null        // delegate object of the focused window
     property var occupied: ({})
 
-    function activate(id) { info.requestActivate(id); }
+    // TaskManager's requestActivate is not callable from QML: ask KWin
+    function activate(id) {
+        Quickshell.execDetached(["busctl", "--user", "set-property", "org.kde.KWin",
+            "/VirtualDesktopManager", "org.kde.KWin.VirtualDesktopManager", "current", "s", id]);
+    }
     function cycle(step) {
         const n = ids.length;
         if (n) activate(ids[(ids.indexOf(current) + step + n) % n]);
@@ -49,8 +53,9 @@ Singleton {
         delegate: QtObject {
             required property var model
             readonly property bool isActive: model.IsActive === true
-            readonly property string appName: model.AppName ?? ""
             readonly property string title: model.display ?? ""
+            // Stable while the title churns (spinners, progress)
+            readonly property string name: model.AppName || model.AppId || ""
             readonly property var icon: model.decoration
             readonly property var desktops: model.VirtualDesktops ?? []
             readonly property string menuService: model.ApplicationMenuServiceName ?? ""

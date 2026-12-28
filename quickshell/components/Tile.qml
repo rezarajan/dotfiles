@@ -9,6 +9,9 @@ Rectangle {
     property string detail: ""
     property bool on: false
     signal clicked()
+    property bool expandable: false  // chevron, or right-click, shows the list
+    property bool expanded: false
+    signal expand()
 
     implicitHeight: 56
     radius: on ? height / 2 : Theme.radius
@@ -28,7 +31,7 @@ Rectangle {
     }
     Column {
         x: 46
-        width: parent.width - x - 10
+        width: parent.width - x - (tile.expandable ? 40 : 10)
         anchors.verticalCenter: parent.verticalCenter
         Label { width: parent.width; text: tile.title; font.weight: Font.DemiBold; color: tile.on ? Theme.onAccent : Theme.fg }
         Label {
@@ -41,6 +44,19 @@ Rectangle {
         id: area
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: tile.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: m => m.button === Qt.RightButton && tile.expandable ? tile.expand() : tile.clicked()
+    }
+    IconButton {
+        visible: tile.expandable
+        anchors.right: parent.right; anchors.rightMargin: 8
+        anchors.verticalCenter: parent.verticalCenter
+        size: 30
+        icon: "󰅀"
+        tint: tile.on ? Theme.onAccent : Theme.fg
+        tip: tile.expanded ? "Hide list" : "Show all"
+        rotation: tile.expanded ? 180 : 0
+        Behavior on rotation { Move {} }
+        onClicked: tile.expand()
     }
 }

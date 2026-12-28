@@ -16,12 +16,13 @@ ShellRoot {
             id: perScreen
             required property var modelData
             Bar { screen: perScreen.modelData }
+            Hub { output: perScreen.modelData }
             PopupHost { output: perScreen.modelData }
         }
     }
     Toasts {}
 
-    // qs -c acrylic ipc call panel toggle media|control|notifications|calendar|menu
+    // qs -c acrylic ipc call panel toggle media|calendar|control|network|bluetooth|notifications|menu
     IpcHandler {
         target: "panel"
         function toggle(name: string): void {
@@ -31,7 +32,7 @@ ShellRoot {
                 AppMenu.openTitle(AppMenu.titles[0].id);
                 return Panel.open("menu", s, 120);
             }
-            Panel.toggle(name, s, name === "calendar" ? s.width / 2 : s.width);
+            Panel.toggle(name, s, s.width);
         }
         function close(): void { Panel.close(); }
     }

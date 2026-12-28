@@ -70,9 +70,12 @@ in
       X-KDE-Wayland-Interfaces=org_kde_plasma_window_management
     '';
 
-    # store symlinks all carry the same mtime, so KDE's cache misses changes
+    # store symlinks all carry the same mtime, so KDE's cache misses changes.
+    # With the session's program dirs: activation's PATH has none, and a cache
+    # built that way drops apps with a TryExec (ghostty, and its shortcuts)
     home.activation.quickshellSycoca = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      [ ! -x ${hostBin "kbuildsycoca6"} ] || run timeout 30 ${hostBin "kbuildsycoca6"} >/dev/null 2>&1 || true
+      [ ! -x ${hostBin "kbuildsycoca6"} ] || PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:${dirOf (hostBin "kbuildsycoca6")}:$PATH" \
+        run timeout 30 ${hostBin "kbuildsycoca6"} >/dev/null 2>&1 || true
     '';
 
     systemd.user.services.acrylic-bar = {

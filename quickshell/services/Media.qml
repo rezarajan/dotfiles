@@ -8,12 +8,15 @@ import QtQuick
 Singleton {
     id: root
 
-    // plasma-browser-integration mirrors the browser's own player; keep one
+    // Chromium is on the bus twice: its own player and plasma-browser-integration's,
+    // which has the artwork. Keep that one. They share a process, not a title (the
+    // native one can append the site name), so the title is only the fallback.
     readonly property var players: {
         const all = Mpris.players.values.filter(p => !p.dbusName.endsWith("playerctld"));
         const integrated = all.filter(p => p.dbusName.includes("plasma-browser-integration"));
-        return all.filter(p => integrated.includes(p)
-            || !integrated.some(q => q.trackTitle === p.trackTitle));
+        const mirrors = (q, p) => p.dbusName.endsWith(".instance" + q.metadata["kde:pid"])
+            || (q.trackTitle !== "" && p.trackTitle.startsWith(q.trackTitle));
+        return all.filter(p => integrated.includes(p) || !integrated.some(q => mirrors(q, p)));
     }
     property var chosen: null
     readonly property var player: (chosen && players.includes(chosen)) ? chosen

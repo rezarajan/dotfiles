@@ -19,6 +19,9 @@ Item {
     readonly property var net: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var bt: Bluetooth.defaultAdapter
 
+    // KDE-style expanding section; the bar chips open it directly
+    readonly property bool shown: Panel.popup === "control"
+    function expand(name) { Panel.section = Panel.section === name ? "" : name; }
     function run(cmd) { Quickshell.execDetached(cmd); Panel.close(); }
     function kcm(name) { run(["systemsettings", name]); }
     // KWin's own shortcut, so the state stays KWin's
@@ -58,7 +61,10 @@ Item {
                 detail: root.net ? (root.net.networks?.values.find(n => n.connected)?.name ?? root.net.network?.name ?? root.net.name)
                     : Networking.wifiEnabled ? "Not connected" : "Off"
                 on: wired || Networking.wifiEnabled
-                onClicked: wired ? root.kcm("kcm_networkmanagement") : Networking.wifiEnabled = !Networking.wifiEnabled
+                expandable: true
+                expanded: Panel.section === "network"
+                onExpand: root.expand("network")
+                onClicked: wired ? root.expand("network") : Networking.wifiEnabled = !Networking.wifiEnabled
             }
             Tile {
                 width: parent.cell
@@ -68,6 +74,9 @@ Item {
                 detail: !root.bt ? "No adapter" : !root.bt.enabled ? "Off"
                     : linked.length ? linked.map(d => d.name).join(", ") : "On"
                 on: root.bt?.enabled ?? false
+                expandable: true
+                expanded: Panel.section === "bluetooth"
+                onExpand: root.expand("bluetooth")
                 onClicked: if (root.bt) root.bt.enabled = !root.bt.enabled
             }
             Tile {
@@ -105,6 +114,32 @@ Item {
             }
         }
 
+        // the expanded list, between the toggles and the levels
+        Item {
+            width: parent.width
+            height: Panel.section === "network" ? networks.implicitHeight
+                : Panel.section === "bluetooth" ? devices.implicitHeight : 0
+            visible: height > 0
+            clip: true
+            Behavior on height { Move {} }
+            NetworkList {
+                id: networks
+                width: parent.width
+                active: root.shown && Panel.section === "network"
+                opacity: Panel.section === "network" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.move } }
+            }
+            BluetoothList {
+                id: devices
+                width: parent.width
+                active: root.shown && Panel.section === "bluetooth"
+                opacity: Panel.section === "bluetooth" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.move } }
+            }
+        }
+
         Column {
             width: parent.width
             spacing: 4
@@ -118,7 +153,7 @@ Item {
                     required property int index
                     width: parent.width
                     spacing: 6
-                    IconButton { icon: modelData.icon; size: 32; onClicked: Audio.toggleMute(modelData.node) }
+                    IconButton { icon: modelData.icon; size: 32; tip: (modelData.node?.audio?.muted ?? false) ? "Unmute" : "Mute"; onClicked: Audio.toggleMute(modelData.node) }
                     Slider {
                         width: parent.width - 76
                         anchors.verticalCenter: parent.verticalCenter
@@ -128,6 +163,7 @@ Item {
                     IconButton {
                         size: 32
                         icon: "󰅀"
+                        tip: "Output devices"
                         visible: index === 0
                         rotation: root.outputs ? 180 : 0
                         Behavior on rotation { Move {} }
@@ -191,19 +227,19 @@ Item {
             width: parent.width; height: 36
             Row {
                 spacing: 4
-                IconButton { icon: "󰒓"; onClicked: root.run(["systemsettings"]) }
-                IconButton { icon: "󰓃"; onClicked: root.kcm("kcm_pulseaudio") }
-                IconButton { icon: "󰂯"; onClicked: root.kcm("kcm_bluetooth") }
-                IconButton { icon: "󰖩"; onClicked: root.kcm("kcm_networkmanagement") }
+                IconButton { tip: "System Settings"; icon: "󰒓"; onClicked: root.run(["systemsettings"]) }
+                IconButton { tip: "Sound settings"; icon: "󰓃"; onClicked: root.kcm("kcm_pulseaudio") }
+                IconButton { tip: "Bluetooth settings"; icon: "󰂯"; onClicked: root.kcm("kcm_bluetooth") }
+                IconButton { tip: "Network settings"; icon: "󰖩"; onClicked: root.kcm("kcm_networkmanagement") }
             }
             Row {
                 anchors.right: parent.right
                 spacing: 4
-                IconButton { icon: "󰌾"; onClicked: root.run(["loginctl", "lock-session"]) }
+                IconButton { tip: "Lock"; icon: "󰌾"; onClicked: root.run(["loginctl", "lock-session"]) }
                 // Plasma's own confirmation screens
-                IconButton { icon: "󰍃"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptLogout"]) }
-                IconButton { icon: "󰜉"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptReboot"]) }
-                IconButton { icon: "󰐥"; tint: Theme.negative; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptShutDown"]) }
+                IconButton { tip: "Log out"; icon: "󰍃"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptLogout"]) }
+                IconButton { tip: "Restart"; icon: "󰜉"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptReboot"]) }
+                IconButton { tip: "Shut down"; icon: "󰐥"; tint: Theme.negative; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptShutDown"]) }
             }
         }
     }

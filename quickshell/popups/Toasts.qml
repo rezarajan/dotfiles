@@ -1,5 +1,5 @@
-// Incoming notifications, top right under the bar. Each slides in from the
-// edge; the blur follows each card.
+// Incoming notifications, under the middle of the bar. Each drops out of it;
+// the blur follows each card.
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -9,8 +9,7 @@ import qs.services
 
 PanelWindow {
     id: window
-    anchors { top: true; right: true }
-    margins { top: Theme.gap; right: Theme.gap + 2 }
+    anchors { top: true }              // unanchored sideways: centred
     implicitWidth: 380
     implicitHeight: 640
     exclusiveZone: 0
@@ -31,7 +30,7 @@ PanelWindow {
             readonly property var card: list.cards[modelData] ?? null
             x: card ? card.x : 0
             y: card ? card.y - list.contentY : 0
-            width: card ? Math.max(0, Math.min(card.width, window.width - card.x)) : 0
+            width: card ? card.width : 0
             height: card ? card.height : 0
             radius: Theme.radius
         }
@@ -68,8 +67,11 @@ PanelWindow {
                 onTriggered: Notifs.hideToast(toast.note)
             }
         }
-        add: Transition { Move { property: "x"; from: window.width; to: 0 } }
-        remove: Transition { Move { property: "x"; to: window.width } }
+        add: Transition { Move { property: "y"; from: -120 } }
+        remove: Transition {
+            Move { property: "y"; to: -120 }
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.move }
+        }
         displaced: Transition { Move { properties: "x,y" } }
     }
 }

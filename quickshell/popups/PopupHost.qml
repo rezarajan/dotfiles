@@ -1,5 +1,4 @@
-// The one popup surface. A single card travels between chips and morphs to
-// fit each panel; clicking anywhere else, or Escape, rolls it back up.
+// The one popup surface. A single card travels between chips and morphs to fit each panel; clicking anywhere else, or Escape, rolls it back up.
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -21,11 +20,11 @@ PanelWindow {
     // the menu must not steal focus from the window it belongs to
     WlrLayershell.keyboardFocus: open && Panel.popup !== "menu" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    readonly property bool open: Panel.popup !== "" && Panel.screen === output
+    // media and calendar belong to Hub.qml
+    readonly property bool open: sources[Panel.popup] !== undefined && Panel.screen === output
     property string shown: ""
     readonly property var sources: ({
-        media: "MediaPanel.qml", control: "ControlPanel.qml", notifications: "NotifPanel.qml",
-        calendar: "CalendarPanel.qml", menu: "MenuPanel.qml"
+        control: "ControlPanel.qml", notifications: "NotifPanel.qml", menu: "MenuPanel.qml"
     })
 
     function sync() {
@@ -53,10 +52,10 @@ PanelWindow {
         id: card
         readonly property real fullWidth: loader.item?.implicitWidth ?? 320
         readonly property real fullHeight: loader.item?.implicitHeight ?? 0
-        // menus hang from their title's left edge, the rest centre on the chip
+        // menus hang from their title's left edge, the rest from their chip
         x: Math.round(Math.max(Theme.gap + 2, Math.min(host.width - width - Theme.gap - 2,
             Panel.anchorX - (host.shown === "menu" ? 0 : width / 2))))
-        y: host.open ? Theme.gap : 0
+        y: host.open ? 0 : -Theme.gap
         width: fullWidth
         height: host.open ? Math.min(fullHeight, host.height - Theme.gap * 2) : 0
         radius: Theme.radius + 4

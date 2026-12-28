@@ -106,7 +106,7 @@ Row {
                     height: parent.height
                     maxWidth: AppMenu.titles.length ? 180 : 420
                     width: implicitWidth
-                    text: (AppMenu.titles.length ? Desktop.active?.appName : Desktop.active?.title) ?? ""
+                    text: Desktop.active?.name ?? ""
                     font.weight: Font.DemiBold
                 }
             }

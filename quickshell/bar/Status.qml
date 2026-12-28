@@ -1,4 +1,4 @@
-// Media, tray, memory and the system chips.
+// Tray, memory and the system chips.
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
@@ -23,59 +23,6 @@ Row {
     function open(name, item) { Panel.toggle(name, bar.screen, bar.centre(item)); }
 
     Pill {
-        visible: Media.player !== null
-        Chip {
-            id: media
-            padding: 4
-            active: Panel.popup === "media"
-            ClippingRectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 20; height: 20; radius: 10
-                color: Theme.tile
-                Glyph { anchors.centerIn: parent; text: "󰝚"; font.pixelSize: 12 }
-                Image {
-                    anchors.fill: parent
-                    source: Media.player?.trackArtUrl ?? ""
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize: Qt.size(64, 64)
-                    asynchronous: true
-                    opacity: status === Image.Ready ? 1 : 0
-                    Behavior on opacity { NumberAnimation { duration: Theme.slow } }
-                }
-            }
-            Swap {
-                height: parent.height
-                maxWidth: 220
-                width: implicitWidth
-                Behavior on width { Move {} }
-                text: Media.player?.trackTitle || Media.player?.identity || ""
-            }
-            Spectrum {
-                visible: Media.playing
-                anchors.verticalCenter: parent.verticalCenter
-                height: 16
-                count: 16
-                barWidth: 3
-            }
-            Glyph {
-                visible: !Media.playing
-                height: parent.height
-                text: "󰏤"
-                color: Theme.fgDim
-            }
-            Item { width: 2; height: 1 }
-            onClicked: mouse => {
-                if (mouse.button === Qt.MiddleButton) Media.player?.togglePlaying();
-                else if (mouse.button === Qt.RightButton) Media.player?.next();
-                else root.open("media", media);
-            }
-            onWheel: step => Audio.set(Audio.sink, Audio.volume + step * 0.05)
-            onHoveredChanged: root.bar.hint(media, hovered
-                ? [Media.player?.trackTitle, Media.player?.trackArtist].filter(s => s).join(" — ") : "")
-        }
-    }
-
-    Pill {
         Repeater {
             model: SystemTray.items
             Chip {
@@ -87,10 +34,15 @@ Row {
                     implicitSize: 18
                     source: entry.modelData.icon
                 }
+                property bool menuOpen: false
                 function menu() {
-                    const p = entry.mapToItem(null, 0, entry.height + Theme.gap);
-                    modelData.display(root.bar, p.x, p.y);
+                    if (!modelData.hasMenu) return;
+                    if (menuOpen && Panel.popup === "menu") return Panel.close();
+                    AppMenu.openTray(modelData.menu);
+                    Panel.open("menu", root.bar.screen, entry.mapToItem(null, 0, 0).x);
+                    menuOpen = true;
                 }
+                Connections { target: Panel; function onPopupChanged() { if (Panel.popup !== "menu") entry.menuOpen = false; } }
                 onClicked: mouse => {
                     if (mouse.button === Qt.MiddleButton) modelData.secondaryActivate();
                     else if (mouse.button === Qt.RightButton || modelData.onlyMenu) menu();
@@ -132,7 +84,7 @@ Row {
             id: network
             padding: 6
             Glyph { height: parent.height; text: !root.net ? "󰲛" : root.wifi ? "󰖩" : "󰈀" }
-            onClicked: root.open("control", network)
+            onClicked: root.open("network", network)
             onHoveredChanged: root.bar.hint(network, hovered ? (root.net ? root.net.name + " connected" : "Offline") : "")
         }
         Chip {
@@ -140,7 +92,7 @@ Row {
             padding: 6
             visible: root.bt !== null
             Glyph { height: parent.height; text: !root.bt?.enabled ? "󰂲" : root.btConnected.length ? "󰂱" : "󰂯" }
-            onClicked: root.open("control", bluetooth)
+            onClicked: root.open("bluetooth", bluetooth)
             onHoveredChanged: root.bar.hint(bluetooth, hovered
                 ? (root.btConnected.map(d => d.name).join(", ") || (root.bt?.enabled ? "Bluetooth on" : "Bluetooth off")) : "")
         }
@@ -163,6 +115,7 @@ Row {
             active: Panel.popup === "control"
             Glyph { height: parent.height; text: "󰒓" }
             onClicked: root.open("control", control)
+            onHoveredChanged: root.bar.hint(control, hovered ? "Control centre" : "")
         }
     }
 }

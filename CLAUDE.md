@@ -345,6 +345,9 @@ supplies GUI apps).
 - Blur is requested by region (ext-background-effect), so it follows an
   item's geometry but not its opacity or scale: animate size and position of
   blurred surfaces, fade only their content.
+- TaskManager's `requestActivate` is not callable from QML (it only logs a
+  TypeError): switch desktops through KWin's D-Bus `current` property.
+- A `Canvas` redrawn on a timer flickers; draw live graphs with `Shape`.
 - A `Behavior` inside a `pragma Singleton` object crashes Quickshell 0.3.2 at
   load. Theme.qml animates one number and blends colours from it.
 - The color scheme is in `kdedefaults/kdeglobals` after a global theme is
@@ -356,7 +359,15 @@ supplies GUI apps).
   dbus-run-session -- kwin_wayland --virtual --socket t --exit-with-session
   <script>`, then `spectacle -b -n -f -o shot.png` from the script.
 
+- Activation scripts have no `/usr/bin` on PATH: a `kbuildsycoca6` run from
+  one drops every desktop file with a `TryExec` (ghostty, and with it
+  Meta+Return). Prefix the session's program dirs.
+
 **Window blur**
+- KDE-Rounded-Corners is deliberately off (harsh edges); don't re-enable it.
+- `kde/abi-rebuild/` (installed with `sudo install.sh`) is a pacman hook that
+  rebuilds Better Blur DX and Quickshell when KWin or Qt moves past them. It
+  runs as root: recipes are pinned and installed root-owned, built as nobody.
 - Chromium and Electron cannot request blur: `kde/better-blur-dx/` (a KWin
   effect replacing stock blur) forces it by window class, and a window rule
   adds the translucency. It is ABI-bound to KWin: after every KWin update run
@@ -365,8 +376,8 @@ supplies GUI apps).
   unblurred on the left, square corner bottom right). Our PKGBUILD carries
   KWin's fix; drop the patch once the fork has it.
 - Strata ignores the GTK theme: `strata_gen.py` overrides bundled theme ids,
-  `home-manager/desktop/strata/style.css` holds the shapes (Strata >= 1.5 no
-  longer reads style.css).
+  `home-manager/desktop/strata/overrides.toml` holds the shapes, and kde.nix
+  converges the transparency keys in its settings.toml.
 
 **Shell / tools**
 - `pgrep/pkill -x` silently never matches names > 15 chars

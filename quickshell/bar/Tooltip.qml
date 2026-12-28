@@ -29,7 +29,7 @@ PopupWindow {
     visible: reveal > 0.01
     anchor.window: bar
     anchor.rect.x: item ? bar.centre(item) - implicitWidth / 2 : 0
-    anchor.rect.y: bar.implicitHeight + 4
+    anchor.rect.y: bar.tipY ?? bar.implicitHeight + 4
     implicitWidth: label.implicitWidth + 24
     implicitHeight: label.implicitHeight + 14
     color: "transparent"
