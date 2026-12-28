@@ -24,7 +24,8 @@ PanelWindow {
     readonly property bool open: sources[Panel.popup] !== undefined && Panel.screen === output
     property string shown: ""
     readonly property var sources: ({
-        control: "ControlPanel.qml", notifications: "NotifPanel.qml", menu: "MenuPanel.qml"
+        control: "ControlPanel.qml", volume: "VolumePanel.qml", network: "NetworkPanel.qml",
+        bluetooth: "BluetoothPanel.qml", notifications: "NotifPanel.qml", menu: "MenuPanel.qml"
     })
 
     function sync() {
@@ -64,9 +65,12 @@ PanelWindow {
         border.color: Theme.hairline
         clip: true
 
-        Behavior on x { enabled: card.height > 1; Move {} }
+        // the card glides between chips, except to or from the volume bar,
+        // which only ever unrolls under its icon
+        readonly property bool glides: height > 1 && Panel.popup !== "volume" && host.shown !== "volume"
+        Behavior on x { enabled: card.glides; Move {} }
         Behavior on y { Move {} }
-        Behavior on width { enabled: card.height > 1; Move {} }
+        Behavior on width { enabled: card.glides; Move {} }
         Behavior on height { Move {} }
 
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }

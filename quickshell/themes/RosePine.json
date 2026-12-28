@@ -12,7 +12,7 @@
   "neutral": "#f6c177",
   "positive": "#9ccfd8",
   "link": "#9ccfd8",
-  "panelAlpha": 0.65,
-  "popupAlpha": 0.72,
+  "panelAlpha": 0.92,
+  "popupAlpha": 0.92,
   "otherLookAndFeel": "rose-pine-dawn"
 }

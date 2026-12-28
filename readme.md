@@ -200,7 +200,7 @@ notifications. `home-manager/desktop/quickshell.nix` runs it as `acrylic-bar.ser
 `dotfiles.kde.bar = "plasma"` keeps the KDE panel instead.
 
 Panels are keyboard reachable through
-`qs -c acrylic ipc call panel toggle media|calendar|control|network|bluetooth|notifications|menu`.
+`qs -c acrylic ipc call panel toggle media|calendar|control|volume|network|bluetooth|notifications|menu`.
 
 #### Removing the KDE panel
 

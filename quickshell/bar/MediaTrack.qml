@@ -29,9 +29,9 @@ Pill {
                 Behavior on opacity { NumberAnimation { duration: Theme.slow } }
             }
         }
-        Swap {
-            height: parent.height
-            maxWidth: 220
+        Marquee {
+            anchors.verticalCenter: parent.verticalCenter
+            maxWidth: 180
             width: implicitWidth
             Behavior on width { Move {} }
             text: Media.player?.trackTitle || Media.player?.identity || ""

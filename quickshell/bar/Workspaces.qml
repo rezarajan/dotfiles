@@ -102,9 +102,9 @@ Row {
                     width: 18; height: 18
                     source: Desktop.active?.icon ?? ""
                 }
-                Swap {
-                    height: parent.height
-                    maxWidth: AppMenu.titles.length ? 180 : 420
+                Marquee {
+                    anchors.verticalCenter: parent.verticalCenter
+                    maxWidth: 180
                     width: implicitWidth
                     text: Desktop.active?.name ?? ""
                     font.weight: Font.DemiBold

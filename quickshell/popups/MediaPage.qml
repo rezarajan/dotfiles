@@ -84,9 +84,9 @@ Item {
         Column {
             width: parent.width
             spacing: 2
-            Swap { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackTitle || "Nothing playing"; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Swap { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackArtist ?? ""; color: Theme.accent }
-            Swap { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackAlbum ?? ""; color: Theme.fgDim; font.pixelSize: 12 }
+            Marquee { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackTitle || "Nothing playing"; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Marquee { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackArtist ?? ""; color: Theme.accent }
+            Marquee { anchors.horizontalCenter: parent.horizontalCenter; maxWidth: parent.width; width: implicitWidth; text: root.player?.trackAlbum ?? ""; color: Theme.fgDim; font.pixelSize: 12 }
         }
 
         Row {

@@ -31,7 +31,7 @@ Singleton {
             n.tracked = true;
             n.closed.connect(() => root.hideToast(n));
             if (!root.dnd || n.urgency === NotificationUrgency.Critical)
-                root.toasts = [n, ...root.toasts].slice(0, 4);
+                root.toasts = [n, ...root.toasts].slice(0, 12);
         }
     }
     FileView {

@@ -19,7 +19,7 @@ Item {
     readonly property var net: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var bt: Bluetooth.defaultAdapter
 
-    // KDE-style expanding section; the bar chips open it directly
+    // KDE-style expanding section
     readonly property bool shown: Panel.popup === "control"
     function expand(name) { Panel.section = Panel.section === name ? "" : name; }
     function run(cmd) { Quickshell.execDetached(cmd); Panel.close(); }

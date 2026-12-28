@@ -10,8 +10,15 @@ Rectangle {
     required property var note
     property bool toast: false
     signal dismissed()
+    signal expandRequested()
+    property bool deck: false        // part of a collapsed stack: a click opens it
+    property real contentOpacity: 1
 
     implicitHeight: Math.max(body.implicitHeight, 40) + 24
+    // toasts unroll in place; height, so the blur behind them follows
+    property real reveal: 1
+    height: implicitHeight * reveal
+    clip: height < implicitHeight - 0.5
     radius: Theme.radius
     color: toast ? Theme.popup : area.containsMouse ? Theme.tileHover : Theme.tile
     border.width: 1
@@ -33,6 +40,7 @@ Rectangle {
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: m => {
+            if (card.deck && m.button === Qt.LeftButton) return card.expandRequested();
             const act = card.note.actions.find(a => a.identifier === "default");
             if (m.button === Qt.LeftButton && act) act.invoke();
             else card.dismissed();
@@ -42,6 +50,7 @@ Rectangle {
         x: 12; y: 12
         width: 40; height: 40; radius: 10
         color: Theme.tile
+        opacity: card.contentOpacity
         Glyph { anchors.centerIn: parent; text: "󰂚"; visible: card.picture === ""; color: Theme.fgDim }
         Image {
             anchors.fill: parent
@@ -56,6 +65,7 @@ Rectangle {
         x: 62; y: 12
         width: card.width - x - 36
         spacing: 2
+        opacity: card.contentOpacity
         Label { width: parent.width; text: card.note?.appName ?? ""; color: Theme.fgDim; font.pixelSize: 11 }
         Label { width: parent.width; text: card.note?.summary ?? ""; font.weight: Font.DemiBold }
         Label {
@@ -93,7 +103,8 @@ Rectangle {
         size: 24
         icon: "󰅖"
         tip: "Dismiss"
-        opacity: area.containsMouse || hovering.hovered ? 1 : 0
+        opacity: !card.deck && (area.containsMouse || hovering.hovered) ? 1 : 0
+        visible: opacity > 0
         onClicked: card.dismissed()
     }
     HoverHandler { id: hovering }

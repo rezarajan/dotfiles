@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import qs
 import qs.components
+import qs.services
 
 Item {
     id: root
@@ -10,6 +11,15 @@ Item {
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
     property int offset: 0
+    // the day clicked, until the panel closes; today otherwise
+    property var picked: null
+    readonly property date selected: picked ?? clock.date
+    Connections { target: Panel; function onPopupChanged() { if (Panel.popup !== "calendar") root.picked = null; } }
+    function pick(day) {
+        picked = day;
+        const step = (day.getFullYear() - month.getFullYear()) * 12 + day.getMonth() - month.getMonth();
+        if (step) go(step);
+    }
     readonly property date month: new Date(clock.date.getFullYear(), clock.date.getMonth() + offset, 1)
     readonly property var days: {
         const first = new Date(month);
@@ -34,7 +44,7 @@ Item {
             Row {
                 anchors.right: parent.right
                 IconButton { size: 32; tip: "Previous month"; icon: "󰅁"; onClicked: root.go(-1) }
-                IconButton { size: 32; tip: "Today"; icon: "󰃭"; onClicked: root.go(-root.offset) }
+                IconButton { size: 32; tip: "Today"; icon: "󰃭"; onClicked: { root.picked = null; root.go(-root.offset); } }
                 IconButton { size: 32; tip: "Next month"; icon: "󰅂"; onClicked: root.go(1) }
             }
         }
@@ -67,13 +77,24 @@ Item {
                         Rectangle {
                             anchors.centerIn: parent
                             width: 28; height: 28; radius: 14
-                            color: parent.today ? Theme.accent : "transparent"
+                            color: parent.today ? Theme.accent : day.containsMouse ? Theme.tileHover : "transparent"
+                            border.width: parent.modelData.toDateString() === root.selected.toDateString() ? 2 : 0
+                            border.color: parent.today ? Theme.fg : Theme.accent
+                            scale: day.pressed ? 0.88 : 1
+                            Behavior on color { Fade {} }
+                            Behavior on scale { NumberAnimation { duration: Theme.quick } }
                         }
                         Label {
                             anchors.centerIn: parent
                             text: modelData.getDate()
                             color: parent.today ? Theme.onAccent
                                 : modelData.getMonth() === root.month.getMonth() ? Theme.fg : Qt.alpha(Theme.fgDim, 0.5)
+                        }
+                        MouseArea {
+                            id: day
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: root.pick(parent.modelData)
                         }
                     }
                 }

@@ -1,4 +1,4 @@
-// The hub's calendar tab: today, large, beside the month.
+// The hub's calendar tab: the chosen day, large, beside the month.
 import Quickshell
 import QtQuick
 import qs
@@ -15,9 +15,17 @@ Item {
         Column {
             anchors.centerIn: parent
             spacing: 0
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(now.date, "dddd"); color: Theme.accent; font.pixelSize: 17; font.weight: Font.DemiBold }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(now.date, "d"); font.pixelSize: 88; font.weight: Font.Bold }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(now.date, "MMMM yyyy"); color: Theme.fgDim; font.pixelSize: 14 }
+            readonly property int away: Math.round((new Date(month.selected.getFullYear(), month.selected.getMonth(), month.selected.getDate())
+                - new Date(now.date.getFullYear(), now.date.getMonth(), now.date.getDate())) / 86400000)
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(month.selected, "dddd"); color: Theme.accent; font.pixelSize: 17; font.weight: Font.DemiBold }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(month.selected, "d"); font.pixelSize: 88; font.weight: Font.Bold }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(month.selected, "MMMM yyyy"); color: Theme.fgDim; font.pixelSize: 14 }
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: parent.away === 0 ? "Today" : parent.away === 1 ? "Tomorrow" : parent.away === -1 ? "Yesterday"
+                    : parent.away > 0 ? "In " + parent.away + " days" : -parent.away + " days ago"
+                color: Theme.fgDim; font.pixelSize: 12
+            }
         }
     }
     CalendarPanel { id: month; anchors.right: parent.right; anchors.rightMargin: 4; width: 340; height: implicitHeight }

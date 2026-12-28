@@ -75,7 +75,7 @@ Row {
             id: volume
             padding: 6
             Glyph { height: parent.height; text: Audio.icon }
-            onClicked: mouse => mouse.button === Qt.MiddleButton ? Audio.toggleMute(Audio.sink) : root.open("control", volume)
+            onClicked: mouse => mouse.button === Qt.MiddleButton ? Audio.toggleMute(Audio.sink) : root.open("volume", volume)
             onWheel: step => Audio.set(Audio.sink, Audio.volume + step * 0.05)
             onHoveredChanged: root.bar.hint(volume, hovered
                 ? (Audio.sink?.description ?? "") + " · " + (Audio.muted ? "muted" : Math.round(Audio.volume * 100) + "%") : "")
