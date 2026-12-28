@@ -97,19 +97,6 @@ Row {
                 ? (root.btConnected.map(d => d.name).join(", ") || (root.bt?.enabled ? "Bluetooth on" : "Bluetooth off")) : "")
         }
         Chip {
-            id: bell
-            padding: 6
-            active: Panel.popup === "notifications"
-            Glyph {
-                height: parent.height
-                text: Notifs.dnd ? "󰂛" : Notifs.count ? "󱅫" : "󰂚"
-                color: Notifs.count && !Notifs.dnd ? Theme.accent : Theme.fg
-            }
-            onClicked: mouse => mouse.button === Qt.MiddleButton ? Notifs.dnd = !Notifs.dnd : root.open("notifications", bell)
-            onHoveredChanged: root.bar.hint(bell, hovered
-                ? (Notifs.dnd ? "Do not disturb" : Notifs.count + " notifications") : "")
-        }
-        Chip {
             id: control
             padding: 6
             active: Panel.popup === "control"

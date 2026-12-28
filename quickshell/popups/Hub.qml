@@ -1,6 +1,7 @@
-// The middle of the bar: one island hanging from the top edge, with the clock
-// at true centre, the track left of it and the transport right. Opened, the
-// same shape grows down into a tabbed panel, so what was under the pointer
+// The middle of the bar: a pill holding the clock while there is nothing to
+// see. With something playing or a notification waiting it joins the top edge,
+// the track left of the clock and the transport and bell right of it. Opened,
+// the same shape grows down into a tabbed panel, so what was under the pointer
 // stays there.
 import Quickshell
 import Quickshell.Wayland
@@ -24,7 +25,8 @@ PanelWindow {
 
     readonly property var tabs: [
         { name: "media", label: "Media", icon: "󰝚" },
-        { name: "calendar", label: "Calendar", icon: "󰃭" }
+        { name: "calendar", label: "Calendar", icon: "󰃭" },
+        { name: "notifications", label: "Notifications", icon: "󰂚" }
     ]
     readonly property bool open: Panel.screen === output && tabs.some(t => t.name === Panel.popup)
     property int page: 0
@@ -34,22 +36,39 @@ PanelWindow {
     }
     Connections { target: Panel; function onPopupChanged() { hub.follow(); } }
 
+    // a paused player lingers, so the pause button does not vanish when pressed
+    Timer { id: linger; interval: 30000 }
+    Connections { target: Media; function onPlayingChanged() { if (!Media.playing) linger.restart(); } }
+    readonly property bool sounding: Media.player !== null && (Media.playing || linger.running)
+    readonly property bool busy: sounding || Notifs.count > 0
+
     // the same width either side of the clock keeps it centred
-    readonly property real side: Math.max(track.visible ? track.width : 0, transport.visible ? transport.width : 0)
-    readonly property real cluster: clock.width + 2 * (side + 10)
-    readonly property real openWidth: 2 * Math.ceil(Math.max(680, cluster + 24) / 2)
+    readonly property real side: Math.max(track.visible ? track.width : 0,
+        (transport.visible ? transport.width : 0) + (bell.visible ? bell.width : 0))
+    property real extent: side
+    Behavior on extent { Move {} }
+    // header items come in once the island has grown far enough to hold them
+    readonly property real arrived: side > 0 ? Math.max(0, Math.min(1, extent / side * 2 - 1)) : 0
+    readonly property real cluster: clock.width + 2 * (extent + 10)
+    readonly property real openWidth: 2 * Math.ceil(Math.max(680, clock.width + 2 * side + 44) / 2)
     // stops where the side pills do, so windows keep the same gap below it
     readonly property real strip: Theme.barHeight + Theme.gap
     readonly property real flare: 16                                 // shoulders into the edge
     Binding { target: Panel; property: "hubWidth"; value: hub.cluster + 2 * hub.flare }
 
     // Only opening and closing are animated. At rest the island is sized by its
-    // contents directly, so it never trails behind a title that changes width.
+    // contents directly, so it never trails behind them.
     property real spread: open ? 1 : 0
     Behavior on spread { Move {} }
+    // 0: a floating pill. 1: joined to the top edge, shoulders flared into it.
+    property real docked: busy || open ? 1 : 0
+    Behavior on docked { Move {} }
+    readonly property real top: Math.round(Theme.gap * (1 - docked))
+    // how far a top corner reaches inward (the pill's radius) or outward (flare)
+    readonly property real shoulder: flare * (1 - 2 * docked)
     readonly property real bodyWidth: cluster + (openWidth - cluster) * spread
     readonly property real bodyHeight: strip + (tabRow.height + pages.height + 14) * spread
-    readonly property real corner: 18 + 10 * spread
+    readonly property real corner: Theme.barHeight / 2 + 2 * docked + 10 * spread
     // whole pixels about a fixed centre: rounding edge and width separately
     // makes the far edge and the contents wobble while the island grows
     readonly property real half: Math.round(bodyWidth / 2)
@@ -64,23 +83,24 @@ PanelWindow {
 
     mask: Region { item: hub.open ? everywhere : island }
     Item { id: everywhere; anchors.fill: parent }
-    // the shape, as blur: the body, plus each shoulder minus its quarter circle
+    // the shape, as blur: the body, plus each flare minus its quarter circle
     BackgroundEffect.blurRegion: Region {
-        x: hub.left; y: 0
-        width: hub.span; height: Math.round(hub.bodyHeight)
+        x: hub.left; y: hub.top
+        width: hub.span; height: Math.round(hub.bodyHeight) - hub.top
+        topLeftRadius: Math.max(0, hub.shoulder); topRightRadius: Math.max(0, hub.shoulder)
         bottomLeftRadius: hub.corner; bottomRightRadius: hub.corner
         Region {
-            x: hub.left - hub.flare; y: 0; width: hub.flare; height: hub.flare
+            x: hub.left - width; y: 0; width: Math.max(0, -hub.shoulder); height: hub.flare
             Region {
                 shape: RegionShape.Ellipse; intersection: Intersection.Subtract
-                x: hub.left - 2 * hub.flare; y: 0; width: 2 * hub.flare; height: 2 * hub.flare
+                x: hub.left - width; y: 0; width: 2 * Math.max(0, -hub.shoulder); height: 2 * hub.flare
             }
         }
         Region {
-            x: hub.left + hub.span; y: 0; width: hub.flare; height: hub.flare
+            x: hub.left + hub.span; y: 0; width: Math.max(0, -hub.shoulder); height: hub.flare
             Region {
                 shape: RegionShape.Ellipse; intersection: Intersection.Subtract
-                x: hub.left + hub.span; y: 0; width: 2 * hub.flare; height: 2 * hub.flare
+                x: hub.left + hub.span; y: 0; width: 2 * Math.max(0, -hub.shoulder); height: 2 * hub.flare
             }
         }
     }
@@ -106,8 +126,9 @@ PanelWindow {
     Item {
         id: island
         x: hub.left - hub.flare
+        y: hub.top
         width: hub.span + 2 * hub.flare
-        height: Math.round(hub.bodyHeight)
+        height: Math.round(hub.bodyHeight) - hub.top
 
         Shape {
             anchors.fill: parent
@@ -122,14 +143,27 @@ PanelWindow {
                 strokeColor: Theme.hairline
                 strokeWidth: 1
                 Behavior on fillColor { Fade {} }
-                startX: 0; startY: 0       // the top edge stays unstroked
-                PathArc { x: outline.f; y: outline.f; radiusX: outline.f; radiusY: outline.f }
+                // one outline for both shapes: each top corner is a quarter
+                // circle about (flare, 0), turned inward or outward
+                readonly property real a: hub.shoulder
+                readonly property real k: 0.5523
+                startX: outline.f + outline.a; startY: 0
+                PathCubic {
+                    control1X: outline.f + outline.a * (1 - outline.k); control1Y: 0
+                    control2X: outline.f; control2Y: outline.f * (1 - outline.k)
+                    x: outline.f; y: outline.f
+                }
                 PathLine { x: outline.f; y: outline.h - outline.r }
                 PathArc { x: outline.f + outline.r; y: outline.h; radiusX: outline.r; radiusY: outline.r; direction: PathArc.Counterclockwise }
                 PathLine { x: outline.w - outline.f - outline.r; y: outline.h }
                 PathArc { x: outline.w - outline.f; y: outline.h - outline.r; radiusX: outline.r; radiusY: outline.r; direction: PathArc.Counterclockwise }
                 PathLine { x: outline.w - outline.f; y: outline.f }
-                PathArc { x: outline.w; y: 0; radiusX: outline.f; radiusY: outline.f }
+                PathCubic {
+                    control1X: outline.w - outline.f; control1Y: outline.f * (1 - outline.k)
+                    control2X: outline.w - outline.f - outline.a * (1 - outline.k); control2Y: 0
+                    x: outline.w - outline.f - outline.a; y: 0
+                }
+                PathLine { x: outline.f + outline.a; y: 0 }
             }
         }
 
@@ -138,7 +172,7 @@ PanelWindow {
         // below the header: laid out at the open width, revealed as it grows
         Item {
             x: hub.flare
-            y: hub.strip
+            y: hub.strip - hub.top
             width: hub.span
             height: Math.max(0, parent.height - y)
             clip: true
@@ -183,7 +217,7 @@ PanelWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 onClicked: Panel.popup = tab.modelData.name
-                                onWheel: w => Panel.popup = hub.tabs[w.angleDelta.y > 0 ? 0 : 1].name
+                                onWheel: w => Panel.popup = hub.tabs[Math.max(0, Math.min(hub.tabs.length - 1, hub.page + (w.angleDelta.y > 0 ? -1 : 1)))].name
                             }
                         }
                     }
@@ -203,7 +237,7 @@ PanelWindow {
                     id: pages
                     anchors.top: tabRow.bottom
                     width: parent.width
-                    height: [media, calendar][hub.page].implicitHeight
+                    height: [media, calendar, notes][hub.page].implicitHeight
                     clip: true
                     Behavior on height { enabled: hub.spread === 1; Move {} }
                     Row {
@@ -211,6 +245,7 @@ PanelWindow {
                         Behavior on x { enabled: hub.spread === 1; Move {} }
                         MediaPage { id: media; width: pages.width; active: hub.open && hub.page === 0 }
                         CalendarPage { id: calendar; width: pages.width }
+                        NotifPanel { id: notes; width: pages.width }
                     }
                 }
             }
@@ -221,6 +256,33 @@ PanelWindow {
     Clock { id: clock; y: Theme.gap; x: Math.round((hub.width - width) / 2); bar: hub; bare: true }
     // the media tab says all of this larger, so these step aside for it
     readonly property bool doubled: open && page === 0
-    MediaTrack { id: track; y: Theme.gap; x: clock.x - width - 2; bar: hub; bare: true; opacity: hub.doubled ? 0 : 1; enabled: !hub.doubled; Behavior on opacity { NumberAnimation { duration: Theme.move } } }
-    MediaTransport { id: transport; y: Theme.gap; x: clock.x + clock.width + 2; bar: hub; bare: true; opacity: hub.doubled ? 0 : 1; enabled: !hub.doubled; Behavior on opacity { NumberAnimation { duration: Theme.move } } }
+    MediaTrack { id: track; y: Theme.gap; x: clock.x - width - 2; bar: hub; bare: true; visible: hub.sounding; opacity: hub.doubled ? 0 : hub.arrived; enabled: !hub.doubled }
+    MediaTransport { id: transport; y: Theme.gap; x: clock.x + clock.width + 2; bar: hub; bare: true; visible: hub.sounding; opacity: hub.doubled ? 0 : hub.arrived; enabled: !hub.doubled }
+    Pill {
+        id: bell
+        y: Theme.gap; x: clock.x + clock.width + 2 + (transport.visible ? transport.width : 0)
+        bare: true
+        visible: Notifs.count > 0 || Notifs.dnd
+        opacity: hub.arrived
+        Chip {
+            id: bellChip
+            padding: 8
+            active: Panel.popup === "notifications"
+            Glyph {
+                height: parent.height
+                text: Notifs.dnd ? "󰂛" : "󱅫"
+                color: Notifs.dnd ? Theme.fg : Theme.accent
+            }
+            Label {
+                height: parent.height
+                visible: Notifs.count > 0
+                text: Notifs.count
+                font.weight: Font.DemiBold
+                color: Notifs.dnd ? Theme.fg : Theme.accent
+            }
+            onClicked: mouse => mouse.button === Qt.MiddleButton ? Notifs.dnd = !Notifs.dnd : Panel.toggle("notifications", hub.screen, 0)
+            onHoveredChanged: hub.hint(bellChip, hovered
+                ? (Notifs.dnd ? "Do not disturb" : Notifs.count === 1 ? "1 notification" : Notifs.count + " notifications") : "")
+        }
+    }
 }
