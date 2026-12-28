@@ -1,7 +1,7 @@
 //@ pragma UseQApplication
 //@ pragma Env QSG_RENDER_LOOP=threaded
-// The KDE top bar, in Quickshell: floating acrylic pills, a morphing popup
-// under them, and the notification server Plasma's panel used to host.
+// The KDE top bar, in Quickshell: floating acrylic pills whose panels grow out
+// of them, and the notification server Plasma's panel used to host.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -18,6 +18,7 @@ ShellRoot {
             Bar { screen: perScreen.modelData }
             Hub { output: perScreen.modelData }
             PopupHost { output: perScreen.modelData }
+            StatusDock { output: perScreen.modelData }
         }
     }
     Toasts {}

@@ -22,12 +22,11 @@ PanelWindow {
     // the menu must not steal focus from the window it belongs to
     WlrLayershell.keyboardFocus: open && Panel.popup !== "menu" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-    // media, calendar and notifications belong to Hub.qml
+    // the rest belong to Hub.qml and StatusDock.qml
     readonly property bool open: sources[Panel.popup] !== undefined && Panel.screen === output
     property string shown: ""
     readonly property var sources: ({
-        control: "ControlPanel.qml", volume: "VolumePanel.qml", network: "NetworkPanel.qml",
-        bluetooth: "BluetoothPanel.qml", menu: "MenuPanel.qml"
+        volume: "VolumePanel.qml", menu: "MenuPanel.qml"
     })
 
     function sync() {

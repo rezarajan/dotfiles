@@ -1,5 +1,6 @@
-// Floating islands: desktops/window/menu and tray/status. The middle is
-// popups/Hub.qml, a window of its own so it can grow out of the bar.
+// The floating island of desktops, window and menu. The middle is popups/Hub.qml
+// and the right popups/StatusDock.qml, windows of their own so they can grow out
+// of the bar.
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -17,11 +18,9 @@ PanelWindow {
 
     BackgroundEffect.blurRegion: Region {
         Region { item: left; radius: Theme.barHeight / 2 }
-        Region { item: right; radius: Theme.barHeight / 2 }
     }
 
     Workspaces { id: left; x: Theme.gap + 2; y: Theme.gap; bar: barWindow; maxWidth: (barWindow.width - Panel.hubWidth) / 2 - x - 12 }
-    Status { id: right; y: Theme.gap; anchors.right: parent.right; anchors.rightMargin: Theme.gap + 2; bar: barWindow }
 
     Tooltip { id: tooltip; bar: barWindow }
     function hint(item, text) { tooltip.show(item, text); }

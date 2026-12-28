@@ -185,51 +185,13 @@ PanelWindow {
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: Theme.move } }
 
-                Item {
+                Tabs {
                     id: tabRow
                     x: 20
                     width: parent.width - 40
-                    height: 52
-                    readonly property real cell: width / hub.tabs.length
-                    Repeater {
-                        model: hub.tabs
-                        Item {
-                            id: tab
-                            required property var modelData
-                            required property int index
-                            readonly property bool current: hub.page === index
-                            x: index * tabRow.cell
-                            width: tabRow.cell; height: tabRow.height
-                            Rectangle {
-                                anchors.centerIn: parent
-                                width: 110; height: 44; radius: Theme.radius
-                                color: area.containsMouse ? Theme.tile : "transparent"
-                                Behavior on color { Fade {} }
-                            }
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 2
-                                Glyph { anchors.horizontalCenter: parent.horizontalCenter; text: tab.modelData.icon; font.pixelSize: 17; color: tab.current ? Theme.accent : Theme.fgDim }
-                                Label { anchors.horizontalCenter: parent.horizontalCenter; text: tab.modelData.label; font.pixelSize: 11; color: tab.current ? Theme.accent : Theme.fgDim; font.weight: tab.current ? Font.DemiBold : Font.Normal }
-                            }
-                            MouseArea {
-                                id: area
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: Panel.popup = tab.modelData.name
-                                onWheel: w => Panel.popup = hub.tabs[Math.max(0, Math.min(hub.tabs.length - 1, hub.page + (w.angleDelta.y > 0 ? -1 : 1)))].name
-                            }
-                        }
-                    }
-                    Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.hairline }
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        x: hub.page * tabRow.cell + (tabRow.cell - width) / 2
-                        width: 64; height: 3; topLeftRadius: 3; topRightRadius: 3
-                        color: Theme.accent
-                        // slide between tabs only; opening lands on the tab directly
-                        Behavior on x { enabled: hub.spread === 1; Move {} }
-                    }
+                    tabs: hub.tabs
+                    page: hub.page
+                    settled: hub.spread === 1
                 }
 
                 // the pages sit side by side and slide
