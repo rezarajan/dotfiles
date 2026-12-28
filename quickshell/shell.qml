@@ -23,7 +23,7 @@ ShellRoot {
     }
     Toasts {}
 
-    // qs -c acrylic ipc call panel toggle media|calendar|control|volume|network|bluetooth|notifications|menu
+    // qs -c acrylic ipc call panel toggle media|calendar|control|volume|network|bluetooth|display|power|notifications|menu
     IpcHandler {
         target: "panel"
         function toggle(name: string): void {

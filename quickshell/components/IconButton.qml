@@ -11,6 +11,7 @@ Rectangle {
     property color tint: Theme.fg
     property string tip: ""
     signal clicked()
+    readonly property bool hovered: area.containsMouse
 
     implicitWidth: size
     implicitHeight: size

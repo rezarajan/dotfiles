@@ -24,7 +24,9 @@ PanelWindow {
     readonly property var tabs: [
         { name: "network", label: "Network", icon: "󰈀" },
         { name: "bluetooth", label: "Bluetooth", icon: "󰂯" },
-        { name: "control", label: "Control", icon: "󰒓" }
+        { name: "control", label: "Control", icon: "󰒓" },
+        { name: "display", label: "Display", icon: "󰍹" },
+        { name: "power", label: "Power", icon: "󰐥" }
     ]
     readonly property bool open: Panel.screen === output && tabs.some(t => t.name === Panel.popup)
     property int page: 0
@@ -161,7 +163,7 @@ PanelWindow {
                 id: pages
                 anchors.top: tabRow.bottom
                 width: parent.width
-                height: Math.min([network, bluetooth, control][dock.page].implicitHeight,
+                height: Math.min([network, bluetooth, control, display, power][dock.page].implicitHeight,
                     dock.height - dock.strip - tabRow.height - 3 * Theme.gap)
                 clip: true
                 Behavior on height { enabled: dock.spread === 1; Move {} }
@@ -171,6 +173,8 @@ PanelWindow {
                     NetworkPanel { id: network; width: pages.width }
                     BluetoothPanel { id: bluetooth; width: pages.width }
                     ControlPanel { id: control; width: pages.width }
+                    DisplayPanel { id: display; width: pages.width }
+                    PowerPanel { id: power; width: pages.width }
                 }
             }
         }

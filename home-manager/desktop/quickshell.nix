@@ -48,7 +48,7 @@ in
       (./plasma.nix); "quickshell" runs the bar in ../../quickshell. A panel
       that already exists is not removed either way: remove it once in Plasma's
       edit mode. On a generic distro install `quickshell` and `cava` with the
-      distro's package manager.
+      distro's package manager, plus `ddcutil` for monitor brightness.
     '';
   };
 
@@ -56,6 +56,7 @@ in
     home.packages = lib.optionals nixos [
       pkgs.quickshell
       pkgs.cava
+      pkgs.ddcutil # external monitor brightness; needs hardware.i2c.enable
       pkgs.nerd-fonts.symbols-only
     ];
 

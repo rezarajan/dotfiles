@@ -1,7 +1,6 @@
-// Control centre: toggles, levels, devices, system load, session.
+// Control centre: toggles, levels, devices, system load.
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import QtQuick
@@ -14,7 +13,6 @@ Item {
     implicitWidth: 400
     implicitHeight: column.implicitHeight + 32
     property bool outputs: false
-    property bool nightLight: false
 
     readonly property var net: Networking.devices.values.find(d => d.connected) ?? null
     readonly property var bt: Bluetooth.defaultAdapter
@@ -24,23 +22,6 @@ Item {
     function expand(name) { Panel.section = Panel.section === name ? "" : name; }
     function run(cmd) { Quickshell.execDetached(cmd); Panel.close(); }
     function kcm(name) { run(["systemsettings", name]); }
-    // KWin's own shortcut, so the state stays KWin's
-    function toggleNight() {
-        Quickshell.execDetached(["qdbus6", "org.kde.kglobalaccel", "/component/kwin",
-            "org.kde.kglobalaccel.Component.invokeShortcut", "Toggle Night Color"]);
-        probe.restart();
-    }
-    Timer { id: probe; interval: 400; onTriggered: night.running = true }
-    Process {
-        id: night
-        running: true
-        command: ["busctl", "--user", "get-property", "org.kde.KWin", "/org/kde/KWin/NightLight",
-            "org.kde.KWin.NightLight", "inhibited", "enabled"]
-        stdout: StdioCollector {
-            onStreamFinished: root.nightLight = text.trim() === "b false\nb true"
-        }
-    }
-
     Column {
         id: column
         x: 16; y: 16
@@ -99,9 +80,9 @@ Item {
                 width: parent.cell
                 icon: "󰛨"
                 title: "Night light"
-                detail: root.nightLight ? "On" : "Off"
-                on: root.nightLight
-                onClicked: root.toggleNight()
+                detail: Display.nightLight ? "On" : "Off"
+                on: Display.nightLight
+                onClicked: Display.toggleNight()
             }
             Tile {
                 width: parent.cell
@@ -231,15 +212,6 @@ Item {
                 IconButton { tip: "Sound settings"; icon: "󰓃"; onClicked: root.kcm("kcm_pulseaudio") }
                 IconButton { tip: "Bluetooth settings"; icon: "󰂯"; onClicked: root.kcm("kcm_bluetooth") }
                 IconButton { tip: "Network settings"; icon: "󰖩"; onClicked: root.kcm("kcm_networkmanagement") }
-            }
-            Row {
-                anchors.right: parent.right
-                spacing: 4
-                IconButton { tip: "Lock"; icon: "󰌾"; onClicked: root.run(["loginctl", "lock-session"]) }
-                // Plasma's own confirmation screens
-                IconButton { tip: "Log out"; icon: "󰍃"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptLogout"]) }
-                IconButton { tip: "Restart"; icon: "󰜉"; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptReboot"]) }
-                IconButton { tip: "Shut down"; icon: "󰐥"; tint: Theme.negative; onClicked: root.run(["qdbus6", "org.kde.LogoutPrompt", "/LogoutPrompt", "promptShutDown"]) }
             }
         }
     }

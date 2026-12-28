@@ -106,4 +106,22 @@ Pill {
         onClicked: root.open("control", control)
         onHoveredChanged: root.bar.hint(control, hovered ? "Control centre" : "")
     }
+    Chip {
+        id: display
+        padding: 6
+        active: Panel.popup === "display"
+        Glyph { height: parent.height; text: "󰍹" }
+        onClicked: root.open("display", display)
+        onWheel: step => { for (const l of Display.levels) Display.setLevel(l.id, l.value + step * 0.05); }
+        onHoveredChanged: root.bar.hint(display, hovered
+            ? (Display.levels.length ? "Brightness " + Display.levels.map(l => Math.round(l.value * 100) + "%").join(" · ") : "Display") : "")
+    }
+    Chip {
+        id: power
+        padding: 6
+        active: Panel.popup === "power"
+        Glyph { height: parent.height; text: Power.awake ? "󰅶" : "󰐥"; color: Power.awake ? Theme.accent : Theme.fg }
+        onClicked: root.open("power", power)
+        onHoveredChanged: root.bar.hint(power, hovered ? (Power.awake ? "Power · keeping awake" : "Power and sleep") : "")
+    }
 }
