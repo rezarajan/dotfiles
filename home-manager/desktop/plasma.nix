@@ -71,21 +71,13 @@ lib.mkIf config.dotfiles.profiles.desktop.enable {
         slideEnabled = false;
         translucencyEnabled = true;
         zoomEnabled = false;
+        # square-cornered: the effect's edges look harsh on this desktop
+        kwin4_effect_shapecornersEnabled = false;
       };
       "Effect-fadedesktop".AnimationDuration = 225;
       Desktops = {
         Number = 3;
         Rows = 1;
-      };
-      "Round-Corners" = {
-        Size = 12;
-        InactiveCornerRadius = 12;
-        DisableRoundTile = false;
-        Exclusions = "thorium-browser";
-        OutlineThickness = 0;
-        SecondOutlineThickness = 0;
-        InactiveOutlineThickness = 0;
-        InactiveSecondOutlineThickness = 0;
       };
     };
 

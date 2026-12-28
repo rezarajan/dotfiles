@@ -58,7 +58,6 @@ in
     # The Qt plugin stack comes from the system profile on NixOS, so the
     # Kvantum style the look-and-feel packages select must be installed here.
     kdePackages.qtstyleplugin-kvantum
-    kde-rounded-corners
     btrfs-assistant # snapper GUI
     libheif # HEIC thumbnails/viewing
     ifuse

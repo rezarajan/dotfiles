@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Rebuild whatever is bound to a KWin or Qt ABI and has fallen behind it.
+#   rebuild --check   report only (any user)
+#   sudo rebuild      build as `nobody`, then install
+# Runs after pacman transactions through 90-dotfiles-abi.hook. Installed
+# root-owned by install.sh: the recipes here are what gets built as a package,
+# so nothing the user can write to is ever run or installed by root.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+plugins=/usr/lib/qt6/plugins/kwin/effects/plugins
+kwin=$(pacman -Q kwin | awk '{sub(/-.*/, "", $2); sub(/^.*:/, "", $2); print $2}')
+
+# a KWin plugin names the exact release it was built for
+stale_effect() {
+    [ -f "$plugins/$1" ] || return 1
+    ! grep -aq "EffectPluginFactory$kwin" "$plugins/$1"
+}
+
+# quickshell uses Qt's private API and says so itself when Qt has moved on
+stale_quickshell() {
+    command -v quickshell >/dev/null || return 1
+    local t out
+    t=$(mktemp -d)
+    printf 'import Quickshell\nimport QtQuick\nShellRoot { Component.onCompleted: Qt.quit() }\n' >"$t/shell.qml"
+    out=$(XDG_RUNTIME_DIR=$t XDG_CACHE_HOME=$t HOME=$t QT_QPA_PLATFORM=offscreen \
+        timeout 10 quickshell -p "$t/shell.qml" 2>&1 || true)
+    rm -rf -- "$t"
+    grep -q 'was built against Qt' <<<"$out"
+}
+
+stale=()
+if stale_effect better_blur_dx.so; then stale+=(better-blur-dx); fi
+if stale_quickshell; then stale+=(quickshell); fi
+
+if [ "${1:-}" = --check ]; then
+    echo "KWin $kwin; needs rebuilding: ${stale[*]:-nothing}"
+    exit 0
+fi
+[ "$(id -u)" = 0 ] || { echo "run as root (or with --check)" >&2; exit 1; }
+
+exec 9>/run/dotfiles-abi.lock
+flock -n 9 || exit 0
+[ ${#stale[@]} -gt 0 ] || exit 0
+# started from a pacman hook: the transaction must finish first
+while [ -e /var/lib/pacman/db.lck ]; do sleep 5; done
+
+notify() {
+    local user
+    for user in $(loginctl list-users --no-legend | awk '{print $2}'); do
+        systemd-run --quiet --collect --user --machine="$user@.host" \
+            notify-send -a "Desktop rebuild" "$1" "$2" || true
+    done
+}
+
+done_=() failed=()
+for name in "${stale[@]}"; do
+    work=$(mktemp -d /var/tmp/dotfiles-abi.XXXXXX)
+    cp -r -- "$here/$name/." "$work/"
+    chown -R nobody: "$work"
+    if (cd "$work" && runuser -u nobody -- env HOME="$work" BUILDDIR="$work/build" \
+            SRCDEST="$work" PKGDEST="$work/out" makepkg -f --noconfirm) &&
+        mapfile -t pkgs < <(find "$work/out" -name '*.pkg.tar.*' ! -name '*-debug-*' ! -name '*.sig') &&
+        pacman -U --noconfirm "${pkgs[@]}"; then
+        done_+=("$name")
+        rm -rf -- "$work"
+    else
+        failed+=("$name")    # the build tree stays for reading
+    fi
+done
+
+if [[ " ${done_[*]} " == *" quickshell "* ]]; then
+    for user in $(loginctl list-users --no-legend | awk '{print $2}'); do
+        systemctl --user --machine="$user@.host" try-restart acrylic-bar || true
+    done
+fi
+if [ ${#done_[@]} -gt 0 ]; then
+    notify "Rebuilt ${done_[*]}" "Log out and back in to load it."
+fi
+if [ ${#failed[@]} -gt 0 ]; then
+    notify "Could not rebuild ${failed[*]}" "journalctl -u 'run-*' shows why."
+    exit 1
+fi
