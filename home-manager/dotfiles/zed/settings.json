@@ -1,8 +1,51 @@
 // Zed settings — defaults, plus the Everforest theme (follows system light/dark).
 {
+  "cli_default_open_behavior": "existing_window",
+  "cursor_animation": {
+    "enabled": true
+  },
+  "use_display_p3": false,
+  "mermaid_font_family": "Inter Display",
+  "markdown_preview": {
+    "font_family": "Inter Display"
+  },
+  "agent_ui_font_family": "Inter Display",
+  "buffer_font_family": "JetBrains Mono",
+  "agent_servers": {
+    "claude-acp": {
+      "default_config_options": {
+        "model": "sonnet"
+      },
+      "type": "registry"
+    }
+  },
+  "proxy": "",
+  "terminal": {
+    "font_family": "JetBrains Mono"
+  },
+  "vim_mode": true,
   "theme": {
     "mode": "system",
     "light": "Everforest Light Soft (blur)",
     "dark": "Everforest Dark Soft (blur)"
+  },
+  // slightly firmer borders and scrollbar, in Everforest's own tones
+  "theme_overrides": {
+    "Everforest Light Soft (blur)": {
+      "border": "#b9c0abdd",
+      "border.variant": "#b9c0abdd",
+      "pane_group.border": "#b9c0abdd",
+      "scrollbar.thumb.background": "#a6b0a0dd",
+      "scrollbar.thumb.border": "#a6b0a0dd",
+      "scrollbar.thumb.hover_background": "#939f91dd"
+    },
+    "Everforest Dark Soft (blur)": {
+      "border": "#4d5960dd",
+      "border.variant": "#4d5960dd",
+      "pane_group.border": "#4d5960dd",
+      "scrollbar.thumb.background": "#5d6b66dd",
+      "scrollbar.thumb.border": "#5d6b66dd",
+      "scrollbar.thumb.hover_background": "#7a8478dd"
+    }
   }
 }
