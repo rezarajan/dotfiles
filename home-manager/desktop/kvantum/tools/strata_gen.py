@@ -14,7 +14,8 @@ IDS = {
     "gruvbox_dragon": ("gruvbox-material-dark-medium",
                        "gruvbox-material-light-medium"),
     "rose_pine": ("rose-pine", "rose-pine-dawn"),
-    "everforest": ("everforest", "everforest-light-medium"),
+    # not plain "everforest": that one has no light partner to switch to
+    "everforest": ("everforest-dark-soft", "everforest-light-medium"),
 }
 
 

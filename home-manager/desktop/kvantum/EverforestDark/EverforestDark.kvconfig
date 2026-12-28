@@ -74,22 +74,22 @@ spread_menuitems=false
 menu_blur_radius=8
 tooltip_blur_radius=8
 [GeneralColors]
-window.color=#232a2e
-base.color=#232a2e
-alt.base.color=#2d353b
-button.color=#343f44
-light.color=#475258
-mid.light.color=#343f44
-dark.color=#1e2326
-mid.color=#343f44
+window.color=#272e33
+base.color=#272e33
+alt.base.color=#30393f
+button.color=#374248
+light.color=#49545a
+mid.light.color=#374248
+dark.color=#21282b
+mid.color=#374248
 highlight.color=#a7c080
-inactive.highlight.color=#475258
+inactive.highlight.color=#49545a
 text.color=#d3c6aa
 window.text.color=#d3c6aa
 button.text.color=#d3c6aa
 disabled.text.color=#d3c6aaa8
 tooltip.text.color=#d3c6aa
-highlight.text.color=#2d353b
+highlight.text.color=#30393f
 link.color=#7fbbb3
 link.visited.color=#d699b6
 progress.indicator.text.color=#d3c6aa
@@ -160,7 +160,7 @@ inherits=PanelButtonCommand
 frame=false
 interior=false
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.bold=false
 
 [IndicatorSpinBox]
@@ -177,14 +177,14 @@ inherits=PanelButtonCommand
 frame=false
 interior.element=radio
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 
 [CheckBox]
 inherits=PanelButtonCommand
 frame=false
 interior.element=checkbox
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 
 [Focus]
 inherits=PanelButtonCommand
@@ -225,7 +225,7 @@ indicator.size=8
 [ToolboxTab]
 inherits=PanelButtonCommand
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.press.color=#d3c6aa
 
 [Tab]
@@ -270,7 +270,7 @@ frame.left=1
 frame.right=1
 text.bold=false
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.press.color=#d3c6aa
 text.toggle.color=#d3c6aa
 frame.expansion=0
@@ -287,7 +287,7 @@ frame=true
 interior.element=menubar
 frame.element=menubar
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 frame.left=0
 frame.right=0
 frame.top=0
@@ -314,7 +314,7 @@ frame.element=progress
 interior.element=progress
 text.margin=0
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.press.color=#d3c6aa
 text.toggle.color=#d3c6aa
 text.bold=false
@@ -348,7 +348,7 @@ text.margin.bottom=2
 text.margin.left=4
 text.margin.right=4
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.press.color=#d3c6aa
 text.toggle.color=#d3c6aa
 min_width=+0.3font
@@ -427,7 +427,7 @@ text.margin.right=4
 text.margin.top=0
 text.margin.bottom=0
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 frame.expansion=0
 
 [TitleBar]
@@ -441,7 +441,7 @@ interior.element=titlebar
 indicator.size=16
 indicator.element=mdi
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.bold=true
 text.italic=false
 frame.expansion=0
@@ -471,7 +471,7 @@ frame=false
 text.shadow=0
 text.margin=0
 text.normal.color=#d3c6aa
-text.focus.color=#fdf6e3
+text.focus.color=#e5dcc7
 text.bold=true
 frame.expansion=0
 

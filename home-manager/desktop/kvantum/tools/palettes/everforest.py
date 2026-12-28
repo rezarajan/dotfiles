@@ -1,13 +1,13 @@
-"""Everforest — Dark and Light (medium contrast) on the shared acrylic design.
+"""Everforest — Dark and Light (soft contrast) on the shared acrylic design.
 
 Same contract as palettes/gruvbox_dragon.py (the documented reference) and
 palettes/rose_pine.py: only the colors and the artifact names differ. The
 opacity tables, layout metrics and Plasma surface alphas are the DESIGN,
 not the palette, so they are taken from the reference.
 
-Source: https://github.com/sainnhe/everforest (palette.md, medium contrast;
-the dark bg_dim and light bg0 "hard" steps are used for the deepest and the
-brightest surface).
+Source: https://github.com/sainnhe/everforest (palette.md, soft contrast, the
+same backgrounds as the terminal and editor; the medium dark bg_dim and light
+bg0 are used for the deepest and the brightest surface).
 
 Accent: the dark variant takes Everforest green, the light variant aqua —
 the light greens/aquas are low-contrast on cream, so text ON an accent is
@@ -30,20 +30,35 @@ THEME = {
 }
 
 # ---------------------------------------------------------------- base hex
-DK = {
-    "bg_deep": "#1e2326", "bg_dim": "#232a2e", "bg0": "#2d353b", "bg1": "#343f44",
-    "bg2": "#3d484d", "bg3": "#475258", "bg4": "#4f585e", "bg5": "#56635f",
+_SOFT_DK = {
+    "bg_deep": "#232a2e", "bg_dim": "#293136", "bg0": "#333c43", "bg1": "#3a464c",
+    "bg2": "#434f55", "bg3": "#4d5960", "bg4": "#555f66", "bg5": "#5d6b66",
     "fg": "#d3c6aa", "grey0": "#7a8478", "grey1": "#859289", "grey2": "#9da9a0",
     "red": "#e67e80", "orange": "#e69875", "yellow": "#dbbc7f", "green": "#a7c080",
     "aqua": "#83c092", "blue": "#7fbbb3", "purple": "#d699b6",
 }
-LT = {
-    "bg_dim": "#efebd4", "bg_hard": "#fffbef", "bg0": "#fdf6e3", "bg1": "#f4f0d9",
-    "bg3": "#e6e2cc", "bg4": "#e0dcc7", "bg5": "#bdc3af",
+_SOFT_LT = {
+    "bg_dim": "#e5dfc5", "bg_hard": "#fdf6e3", "bg0": "#f3ead3", "bg1": "#eae4ca",
+    "bg3": "#ddd8be", "bg4": "#d8d3ba", "bg5": "#b9c0ab",
     "fg": "#5c6a72", "grey0": "#a6b0a0", "grey1": "#939f91", "grey2": "#829181",
     "red": "#f85552", "orange": "#f57d26", "yellow": "#dfa000", "green": "#8da101",
     "aqua": "#35a77c", "blue": "#3a94c5", "purple": "#df69ba",
 }
+
+# Ghostty and Zed paint these backgrounds translucently in a way that lands on
+# screen darker than the hex (see TERMINAL_PAINT below). The desktop's surfaces
+# are shaded by the same ratio, so its windows are the colour those two show.
+TERMINAL_PAINT = 0xDD / 255
+TERMINAL_OPACITY = 0.92
+
+
+def _painted(colors):
+    k = TERMINAL_PAINT / TERMINAL_OPACITY
+    return {n: "#" + "".join(f"{round(int(v[i:i + 2], 16) * k):02x}" for i in (1, 3, 5))
+            if n.startswith("bg") else v for n, v in colors.items()}
+
+
+DK, LT = _painted(_SOFT_DK), _painted(_SOFT_LT)
 
 # Roles, not names — see rose_pine.py: "dark*" are dark surfaces, "light*"
 # light surfaces, "*_faded" the light-variant accents; kvantum_seed.py maps
@@ -165,15 +180,11 @@ PLASMA = _ref.PLASMA
 
 # ------------------------------------------------------------- terminal
 # Ghostty matches Zed's "Everforest {Light,Dark} Soft (blur)" (extension
-# everforest-blur.json), so terminal and editor read as one surface: the
-# SOFT backgrounds, Zed's ANSI mapping (black is a surface tint, white is
+# everforest-blur.json), so terminal and editor read as one surface: Zed's
+# ANSI mapping (black is a surface tint, white is
 # the foreground). Zed's theme paints at alpha 0xdd, but the window it
 # composites ends up at 235/255 (measured on a Zed 1.33 window: color
 # contribution = color * 0xdd, alpha 0.92), so both numbers are needed.
-TERMINAL_PAINT = 0xDD / 255
-TERMINAL_OPACITY = 0.92
-
-
 def _term(bg, fg, black, bright_black, hues, cursor, selection):
     red, green, yellow, blue, magenta, cyan = hues
     normal = (black, red, green, yellow, blue, magenta, cyan, fg)
@@ -187,11 +198,11 @@ def _term(bg, fg, black, bright_black, hues, cursor, selection):
 
 TERMINAL = {
     "everforest-soft-dark": _term(
-        "#333c43", DK["fg"], "#293136", DK["grey1"],
+        _SOFT_DK["bg0"], DK["fg"], _SOFT_DK["bg_dim"], DK["grey1"],
         [DK[c] for c in ("red", "green", "yellow", "blue", "purple", "aqua")],
         DK["red"], "#5c3f4f"),
     "everforest-soft-light": _term(
-        "#f3ead3", LT["fg"], "#e5dfc5", LT["grey1"],
+        _SOFT_LT["bg0"], LT["fg"], _SOFT_LT["bg_dim"], LT["grey1"],
         [LT[c] for c in ("red", "green", "yellow", "blue", "purple", "aqua")],
         "#e66868", "#e1e4bd"),
 }

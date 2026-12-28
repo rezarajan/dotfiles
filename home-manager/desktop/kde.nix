@@ -321,13 +321,25 @@ in
       fi
     '';
 
-  # Strata rewrites settings.toml itself, so only this one key is converged:
-  # nothing else on the desktop glows.
+  # Strata rewrites settings.toml itself, so only these keys are converged:
+  # nothing else on the desktop glows, and its window is as translucent as the
+  # others (it asks KWin for the blur itself).
   home.activation.gruvboxStrata =
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       conf="${config.xdg.configHome}/strata/settings.toml"
       if [ -f "$conf" ]; then
-        run sed -i 's/^element_glow = true$/element_glow = false/' "$conf"
+        for kv in "element_glow = false" "transparency_enabled = true" \
+          "background_transparency = 8" "raised_surface_transparency = 8" \
+          "frosted_glass = true" "unfocused_transparency_multiplier = 1.0"; do
+          key=''${kv%% *}
+          if grep -q "^$key = " "$conf"; then
+            run sed -i "s/^$key = .*/$kv/" "$conf"
+          else
+            run sed -i "1i $kv" "$conf"
+          fi
+        done
+        # "everforest" alone never turns light
+        run sed -i 's/^theme = "everforest"$/theme = "everforest-dark-soft"/' "$conf"
       fi
     '';
 
@@ -802,11 +814,11 @@ ${gtkPaletteLink ""}
     source = ./gtk/palettes + "/${n}.css";
   })
   # Strata draws its own chrome and ignores the GTK theme: hand it the
-  # palette (strata_gen.py) and the shapes (./strata/style.css) its own way
+  # palette (strata_gen.py) and the shapes (./strata/overrides.toml) its own way
   // lib.mapAttrs' (n: _: lib.nameValuePair "strata/themes/${n}" {
     source = ./strata/themes + "/${n}";
   }) (builtins.readDir ./strata/themes)
-  // { "strata/style.css".source = ./strata/style.css; }
+  // { "strata/overrides.toml".source = ./strata/overrides.toml; }
   // lib.genAttrs' (every "kvantum") (n: lib.nameValuePair "Kvantum/${n}" {
     force = true;
     source = ./kvantum + "/${n}";
