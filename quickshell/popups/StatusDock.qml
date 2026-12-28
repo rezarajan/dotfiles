@@ -173,7 +173,7 @@ PanelWindow {
                     NetworkPanel { id: network; width: pages.width }
                     BluetoothPanel { id: bluetooth; width: pages.width }
                     ControlPanel { id: control; width: pages.width }
-                    DisplayPanel { id: display; width: pages.width }
+                    DisplayPanel { id: display; width: pages.width; screenName: dock.output.name }
                     PowerPanel { id: power; width: pages.width }
                 }
             }

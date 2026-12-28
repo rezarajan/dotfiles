@@ -16,16 +16,30 @@ Singleton {
     function refresh() {
         screens.running = true;
         night.running = true;
-        if (!writer.running) brightness.running = true;
+        readLevels();
     }
     Component.onCompleted: refresh()
+
+    // replace a list only when it differs: a new one rebuilds the panel
+    function differs(a, b) { return JSON.stringify(a) !== JSON.stringify(b); }
+    // asking DDC which monitors exist is slow, so only when the screens change
+    readonly property string connected: outputs.map(o => o.name).join()
+    property string detectedFor: "?"     // the screens the last reading was for
+    property string readingFor: ""
+    function readLevels() { if (!writer.running) brightness.running = true; }
+    onConnectedChanged: readLevels()
+    // plugging a screen in or out; DDC needs a moment to answer afterwards
+    Connections { target: Quickshell; function onScreensChanged() { hotplug.restart(); } }
+    Timer { id: hotplug; interval: 2000; onTriggered: screens.running = true }
 
     Process {
         id: screens
         command: ["kscreen-doctor", "-j"]
         stdout: StdioCollector {
             onStreamFinished: {
-                if (text) root.outputs = JSON.parse(text).outputs.filter(o => o.enabled);
+                if (!text) return;
+                const found = JSON.parse(text).outputs.filter(o => o.enabled);
+                if (root.differs(found, root.outputs)) root.outputs = found;
             }
         }
     }
@@ -33,6 +47,29 @@ Singleton {
     function configure(output, setting) {
         Quickshell.execDetached(["kscreen-doctor", "output." + output + "." + setting]);
         settle.restart();
+    }
+    // a new scale changes a screen's logical size: move the screens right of and
+    // below it by the difference, in the same command, so none overlap or gap
+    function setScale(name, scale) {
+        const o = outputs.find(x => x.name === name);
+        const mode = o?.modes.find(m => m.id === o.currentModeId);
+        if (!mode) return;
+        const turned = o.rotation === 2 || o.rotation === 8;
+        const w = turned ? mode.size.height : mode.size.width, h = turned ? mode.size.width : mode.size.height;
+        const dw = Math.round(w / scale) - Math.round(w / o.scale), dh = Math.round(h / scale) - Math.round(h / o.scale);
+        const args = ["kscreen-doctor", "output." + name + ".scale." + scale];
+        for (const n of outputs) {
+            const x = n.pos.x >= o.pos.x + Math.round(w / o.scale) ? n.pos.x + dw : n.pos.x;
+            const y = n.pos.y >= o.pos.y + Math.round(h / o.scale) ? n.pos.y + dh : n.pos.y;
+            if (x !== n.pos.x || y !== n.pos.y) args.push("output." + n.name + ".position." + x + "," + y);
+        }
+        Quickshell.execDetached(args);
+        settle.restart();
+    }
+    // every screen, or only the named one when it is known
+    function nudge(step, connector) {
+        const own = levels.filter(l => l.connector === connector);
+        for (const l of own.length ? own : levels) setLevel(l.id, l.value + step);
     }
     function screenOff() { off.start(); }
     Timer { id: settle; interval: 1500; onTriggered: screens.running = true }
@@ -42,6 +79,7 @@ Singleton {
     // one line per screen: kind|id|connector|label|value|max
     Process {
         id: brightness
+        // known DDC monitors are passed in as arguments, to skip detection
         command: ["sh", "-c", `
             svc=org.kde.ScreenBrightness path=/org/kde/ScreenBrightness found=
             get() { busctl --user get-property $svc $path/$1 $svc.Display $2 | cut -d' ' -f2- | tr -d '"'; }
@@ -49,20 +87,27 @@ Singleton {
                 echo "kde|$d||$(get $d Label)|$(get $d Brightness)|$(get $d MaxBrightness)"; found=1
             done
             [ -n "$found" ] && exit
-            ddcutil detect --brief 2>/dev/null | awk '
+            if [ $# -gt 0 ]; then printf '%s\\n' "$@"; else ddcutil detect --brief 2>/dev/null | awk '
                 /^Display/ { on = 1 } /^Invalid/ { on = 0 }
                 on && /I2C bus:/ { sub(".*-", ""); bus = $0 }
                 on && /DRM connector:/ { con = $3; sub("^card[0-9]+-", "", con) }
-                on && /Monitor:/ { split($2, m, ":"); print bus "|" con "|" m[2] }' |
+                on && /Monitor:/ { split($2, m, ":"); print bus "|" con "|" m[2] }'; fi |
             while IFS='|' read -r bus con label; do
                 set -- $(ddcutil --bus "$bus" --brief getvcp 10 2>/dev/null)
                 [ "$3" = C ] && echo "ddc|$bus|$con|$label|$4|$5"
-            done`]
+            done`, "sh"].concat(root.detectedFor !== root.connected ? [] : root.levels.filter(l => l.ddc).map(l => [l.id, l.connector, l.label].join("|")))
+        onStarted: root.readingFor = root.connected
+        // the screens changed while this was reading
+        onExited: if (root.readingFor !== root.connected) Qt.callLater(root.readLevels)
         stdout: StdioCollector {
-            onStreamFinished: root.levels = text.split("\n").filter(l => l).map(l => {
-                const [kind, id, connector, label, value, max] = l.split("|");
-                return { ddc: kind === "ddc", id: id, connector: connector, label: label, value: value / max, max: Number(max) };
-            })
+            onStreamFinished: {
+                const found = text.split("\n").filter(l => l).map(l => {
+                    const [kind, id, connector, label, value, max] = l.split("|");
+                    return { ddc: kind === "ddc", id: id, connector: connector, label: label, value: value / max, max: Number(max) };
+                });
+                root.detectedFor = found.some(l => l.ddc) ? root.readingFor : "?";
+                if (root.differs(found, root.levels)) root.levels = found;
+            }
         }
     }
 
