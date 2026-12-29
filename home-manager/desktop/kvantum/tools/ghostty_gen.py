@@ -78,20 +78,19 @@ if themes:
         shade = module.TERMINAL_PAINT / module.TERMINAL_OPACITY
         rgb = ", ".join(str(round(c * shade))
                         for c in _rgb(colors["background"]))
-        # the inner boxes around the headerbar paint an opaque background
-        # of their own; only the headerbar may tint the bar. The tab overview
-        # page (.overview) is left alone
+        # the boxes around the headerbar paint an opaque background of their
+        # own; only the headerbar may tint the bar. Stay inside the top bar:
+        # the terminal's overlays (search, key state, bell...) are boxes too
         css.append(f"""@media (prefers-color-scheme: {mode}) {{
   window headerbar {{
     background: rgba({rgb}, {palette.WINDOW_OPACITY});
     box-shadow: none;
   }}
   window headerbar windowhandle, window headerbar windowhandle:backdrop,
-  window taboverview > :not(.overview) revealer,
-  window taboverview > :not(.overview) revealer > *,
-  window taboverview > :not(.overview) windowhandle,
-  window taboverview > :not(.overview) box,
-  window taboverview > :not(.overview) widget {{
+  window toolbarview:not(.overview) > revealer.top-bar,
+  window toolbarview:not(.overview) > revealer.top-bar windowhandle,
+  window toolbarview:not(.overview) > revealer.top-bar box,
+  window toolbarview:not(.overview) > revealer.top-bar widget {{
     background: transparent;
     box-shadow: none;
   }}
