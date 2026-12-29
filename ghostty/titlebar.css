@@ -12,6 +12,14 @@
     background: transparent;
     box-shadow: none;
   }
+  /* libadwaita fades the whole top bar of an unfocused window, which makes a
+     translucent bar see-through; fade only what is on it */
+  window toolbarview > revealer.top-bar:backdrop > windowhandle {
+    filter: none;
+  }
+  window headerbar:backdrop > windowhandle {
+    filter: opacity(0.5);
+  }
 }
 @media (prefers-color-scheme: light) {
   window headerbar {
@@ -25,5 +33,13 @@
   window toolbarview:not(.overview) > revealer.top-bar widget {
     background: transparent;
     box-shadow: none;
+  }
+  /* libadwaita fades the whole top bar of an unfocused window, which makes a
+     translucent bar see-through; fade only what is on it */
+  window toolbarview > revealer.top-bar:backdrop > windowhandle {
+    filter: none;
+  }
+  window headerbar:backdrop > windowhandle {
+    filter: opacity(0.5);
   }
 }

@@ -94,6 +94,14 @@ if themes:
     background: transparent;
     box-shadow: none;
   }}
+  /* libadwaita fades the whole top bar of an unfocused window, which makes a
+     translucent bar see-through; fade only what is on it */
+  window toolbarview > revealer.top-bar:backdrop > windowhandle {{
+    filter: none;
+  }}
+  window headerbar:backdrop > windowhandle {{
+    filter: opacity(0.5);
+  }}
 }}""")
     (GHOSTTY / "titlebar.css").write_text("\n".join(css) + "\n",
                                           encoding="utf-8", newline="\n")
