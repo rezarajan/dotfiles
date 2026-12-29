@@ -39,8 +39,8 @@ After the first login:
    more from inside the session.
 3. Log out and in once so the `i2c` group takes effect (brightness slider).
 
-Not available on NixOS from this repo: Strata (`Meta+E`) and Thorium, which
-nixpkgs does not package.
+Not available on NixOS from this repo: Strata (`Meta+E`), which nixpkgs does
+not package.
 
 ## 2. Another distro, with Home Manager
 

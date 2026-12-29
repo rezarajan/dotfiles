@@ -246,9 +246,9 @@ in
         run ${hostBin "kwriteconfig6"} --file kwinrulesrc --group "$rid" --key "$1" "$2"
       }
       w Description "Browser/Electron bubbles: undecorated"
-      w wmclass "chromium|chrome|thorium|brave|vivaldi|opera|edge|electron"
+      w wmclass "chromium|chrome|brave|vivaldi|opera|edge|electron"
       w wmclassmatch 3
-      w title "^(Chromium|Google Chrome|Chrome|Thorium|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$"
+      w title "^(Chromium|Google Chrome|Chrome|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$"
       w titlematch 3
       w types 3
       w noborder true

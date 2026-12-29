@@ -55,10 +55,6 @@ lib.mkIf config.dotfiles.profiles.desktop.enable {
         _launch = "Meta+B";
         new-private-window = "Meta+Shift+B";
       };
-      "services/thorium-browser.desktop" = {
-        new-window = "Meta+B";
-        new-private-window = "Meta+Shift+B";
-      };
       "services/io.github.lgse.Strata.desktop"._launch = "Meta+E";
       "services/org.kde.dolphin.desktop"._launch = [ ];
       "services/org.kde.konsole.desktop"._launch = [ ];

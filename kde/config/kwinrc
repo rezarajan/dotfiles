@@ -15,7 +15,6 @@ zoomEnabled=false
 
 [Round-Corners]
 DisableRoundTile=false
-Exclusions=thorium-browser
 InactiveCornerRadius=12
 InactiveOutlineThickness=0
 InactiveSecondOutlineThickness=0

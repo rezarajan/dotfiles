@@ -2,10 +2,10 @@
 Description=Browser/Electron bubbles: undecorated
 noborder=true
 noborderrule=2
-title=^(Chromium|Google Chrome|Chrome|Thorium|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$
+title=^(Chromium|Google Chrome|Chrome|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$
 titlematch=3
 types=3
-wmclass=chromium|chrome|thorium|brave|vivaldi|opera|edge|electron
+wmclass=chromium|chrome|brave|vivaldi|opera|edge|electron
 wmclassmatch=3
 
 [General]

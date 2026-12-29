@@ -37,8 +37,8 @@ hl.window_rule({
 hl.window_rule({
     name = "browser-bubbles",
     match = {
-        class = "^(chromium|chrome|thorium|brave|vivaldi|opera|edge|electron).*",
-        title = "^(Chromium|Google Chrome|Thorium|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$",
+        class = "^(chromium|chrome|brave|vivaldi|opera|edge|electron).*",
+        title = "^(Chromium|Google Chrome|Brave|Vivaldi|Opera|Microsoft Edge|Electron)$",
     },
     float = true,
     border_size = 0,
