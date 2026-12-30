@@ -44,9 +44,35 @@ Singleton {
         }
     }
     // kscreen-doctor's settings, e.g. configure("DP-2", "scale.1.25")
-    function configure(output, setting) {
-        Quickshell.execDetached(["kscreen-doctor", "output." + output + "." + setting]);
-        settle.restart();
+    function configure(output, setting) { apply(["output." + output + "." + setting]); }
+    // show a new mode or scale at once, then read back what KWin accepted
+    property var queued: []
+    function apply(settings) {
+        outputs = outputs.map(o => {
+            const next = Object.assign({}, o);
+            for (const setting of settings) {
+                const [, name, key, ...value] = setting.split(".");
+                if (name !== o.name) continue;
+                if (key === "mode") next.currentModeId = value.join(".");
+                if (key === "scale") next.scale = Number(value.join("."));
+            }
+            return next;
+        });
+        queued = queued.concat(settings);
+        send();
+    }
+    function send() {
+        if (setter.running || !queued.length) return;
+        setter.command = ["kscreen-doctor"].concat(queued);
+        queued = [];
+        setter.running = true;
+    }
+    Process {
+        id: setter
+        onExited: {
+            if (root.queued.length) root.send();
+            else screens.running = true;
+        }
     }
     // a new scale changes a screen's logical size: move the screens right of and
     // below it by the difference, in the same command, so none overlap or gap
@@ -57,14 +83,13 @@ Singleton {
         const turned = o.rotation === 2 || o.rotation === 8;
         const w = turned ? mode.size.height : mode.size.width, h = turned ? mode.size.width : mode.size.height;
         const dw = Math.round(w / scale) - Math.round(w / o.scale), dh = Math.round(h / scale) - Math.round(h / o.scale);
-        const args = ["kscreen-doctor", "output." + name + ".scale." + scale];
+        const args = ["output." + name + ".scale." + scale];
         for (const n of outputs) {
             const x = n.pos.x >= o.pos.x + Math.round(w / o.scale) ? n.pos.x + dw : n.pos.x;
             const y = n.pos.y >= o.pos.y + Math.round(h / o.scale) ? n.pos.y + dh : n.pos.y;
             if (x !== n.pos.x || y !== n.pos.y) args.push("output." + n.name + ".position." + x + "," + y);
         }
-        Quickshell.execDetached(args);
-        settle.restart();
+        apply(args);
     }
     // every screen, or only the named one when it is known
     function nudge(step, connector) {
@@ -72,7 +97,6 @@ Singleton {
         for (const l of own.length ? own : levels) setLevel(l.id, l.value + step);
     }
     function screenOff() { off.start(); }
-    Timer { id: settle; interval: 1500; onTriggered: screens.running = true }
     // after the click has been released, or that wakes the screen again
     Timer { id: off; interval: 700; onTriggered: Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]) }
 
