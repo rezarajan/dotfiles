@@ -116,12 +116,33 @@ Pill {
         onHoveredChanged: root.bar.hint(display, hovered
             ? (Display.levels.length ? "Brightness " + Display.levels.map(l => Math.round(l.value * 100) + "%").join(" · ") : "Display") : "")
     }
+    // on a battery-powered machine this chip is also the battery indicator
     Chip {
         id: power
         padding: 6
         active: Panel.popup === "power" && Panel.screen === root.bar.screen
-        Glyph { height: parent.height; text: Power.awake ? "󰅶" : "󰐥"; color: Power.awake ? Theme.accent : Theme.fg }
+        Glyph {
+            height: parent.height
+            visible: !Battery.present || Power.awake
+            text: Power.awake ? "󰅶" : "󰐥"
+            color: Power.awake ? Theme.accent : Theme.fg
+        }
+        Glyph {
+            height: parent.height
+            visible: Battery.present
+            text: Battery.icon
+            color: Battery.low ? Theme.negative : Battery.charging ? Theme.accent : Theme.fg
+        }
+        Label {
+            height: parent.height
+            visible: Battery.present
+            text: Battery.percent + "%"
+            font.pixelSize: 11; font.features: ({ "tnum": 1 })
+            color: Battery.low ? Theme.negative : Theme.fg
+        }
         onClicked: root.open("power", power)
-        onHoveredChanged: root.bar.hint(power, hovered ? (Power.awake ? "Power · keeping awake" : "Power and sleep") : "")
+        onHoveredChanged: root.bar.hint(power, !hovered ? ""
+            : (Battery.present ? [Battery.percent + "%", Battery.status, Battery.estimate].filter(t => t).join(" · ")
+                : "Power and sleep") + (Power.awake ? " · keeping awake" : ""))
     }
 }
