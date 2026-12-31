@@ -120,6 +120,26 @@ PanelWindow {
         radius: dock.corner
         opacity: dock.spread
         visible: dock.spread > 0
+        // the flares, upper left and lower right, carried on past the screen
+        cut: [
+            Rectangle {
+                color: "black"
+                x: -width; width: Math.max(0, -dock.startX); height: dock.corner + dock.top
+            },
+            Rectangle {
+                color: "black"
+                x: dock.right - dock.left; y: dock.corner + dock.bottom
+                width: dock.corner; height: Math.max(0, dock.tail)
+            },
+            Flare {
+                x: -width; y: dock.corner + dock.top
+                width: Math.max(0, -dock.startX); height: dock.curve
+            },
+            Flare {
+                x: dock.right - dock.curve - dock.left; y: dock.corner + dock.bottom
+                width: dock.curve; height: Math.max(0, dock.tail)
+            }
+        ]
     }
 
     Shape {

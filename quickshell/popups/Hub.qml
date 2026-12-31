@@ -121,6 +121,26 @@ PanelWindow {
         radius: hub.corner
         opacity: hub.spread
         visible: hub.spread > 0
+        // the shoulders, carried on above the screen
+        cut: [
+            Rectangle {
+                color: "black"
+                x: -width; width: Math.max(0, -hub.shoulder); height: hub.corner
+            },
+            Rectangle {
+                color: "black"
+                x: hub.span; width: Math.max(0, -hub.shoulder); height: hub.corner
+            },
+            Flare {
+                x: -width; y: hub.corner
+                width: Math.max(0, -hub.shoulder); height: hub.flare
+            },
+            Flare {
+                mirrored: true
+                x: hub.span; y: hub.corner
+                width: Math.max(0, -hub.shoulder); height: hub.flare
+            }
+        ]
     }
 
     Item {
