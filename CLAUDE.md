@@ -368,17 +368,10 @@ supplies GUI apps).
 
 **Window blur**
 - KDE-Rounded-Corners is deliberately off (harsh edges); don't re-enable it.
-- Quickshell, like Better Blur DX, is ABI-bound: after a Qt update the distro
+- Quickshell is ABI-bound: after a Qt update the distro
   package may lag (Quickshell warns "built against Qt ...") until it is
   rebuilt. No rebuild hooks or helper scripts in this repo: the user wants it
   to stay dotfiles.
-- Chromium and Electron cannot request blur: `kde/better-blur-dx/` (a KWin
-  effect replacing stock blur) forces it by window class, and a window rule
-  adds the translucency. It is ABI-bound to KWin: after every KWin update run
-  `makepkg -sif` there, or the session falls back to stock blur.
-- KWin 6.8.4 offsets a client's blur region by its CSD shadow margin (strip
-  unblurred on the left, square corner bottom right). Our PKGBUILD carries
-  KWin's fix; drop the patch once the fork has it.
 - Strata ignores the GTK theme: `strata_gen.py` overrides bundled theme ids,
   `home-manager/desktop/strata/overrides.toml` holds the shapes, and kde.nix
   converges the transparency keys in its settings.toml.

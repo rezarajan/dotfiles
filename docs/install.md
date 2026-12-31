@@ -28,7 +28,7 @@ sudo nixos-rebuild switch
 
 `flake.lock` pins every version, so two machines on the same commit build the
 same packages. The environment brings Plasma, the bar and what it needs,
-`ddcutil` with i2c access, power profiles and the Better Blur DX effect.
+`ddcutil` with i2c access and power profiles.
 
 After the first login:
 
@@ -60,7 +60,7 @@ sudo pacman -S --needed quickshell cava ddcutil kvantum kio plasma-integration \
 Other distros need the equivalents, with Plasma 6 and Quickshell 0.3 or newer.
 Only CachyOS has been tested. The modules expect these under `/usr/bin` and
 `/usr/lib/qt6`, so a distro that uses other paths or names (Fedora has
-`/usr/lib64` and `qdbus-qt6`) loses the forced blur and some theme switching
+`/usr/lib64` and `qdbus-qt6`) loses some theme switching
 until they are linked.
 
 The configuration leaves a few more tools to the distro, which CachyOS already
@@ -93,15 +93,12 @@ The checkout has to be at `~/git/dotfiles`: many configs link into it.
 }
 ```
 
-add `<name> = mkHome [ ./home-manager/hosts/<name>.nix ];` beside `cascadura`
-in `flake.nix`, commit, and switch to `#<name>`.
+commit it, and switch to `#<name>`: every file in `home-manager/hosts/` is a
+configuration of that name.
 
 ### After the first switch
 
 - Remove the Plasma panel ([readme](../readme.md#removing-the-kde-panel)), then log out and in.
-- For blur behind Chromium and Obsidian (Arch only):
-  `cd ~/git/dotfiles/kde/better-blur-dx && makepkg -sif`, then switch again.
-  Rebuild it after every KWin update.
 - Rebuild `quickshell` if it warns it was built against an older Qt.
 
 To update: `git -C ~/git/dotfiles pull && home-manager switch --flake ~/git/dotfiles#cascadura`.

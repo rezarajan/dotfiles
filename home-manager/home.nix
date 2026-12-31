@@ -5,7 +5,7 @@
   home.username = lib.mkDefault "cascadura";
   home.homeDirectory = lib.mkDefault "/home/${config.home.username}";
 
-  # cloned to dotfiles.repo (~/git/dotfiles) on first login if missing
+  # what the installer menu clones
   dotfiles.remote = "https://github.com/rezarajan/dotfiles.git";
 
   # This value determines the Home Manager release that your configuration is

@@ -31,14 +31,7 @@ let
   themes = builtins.fromJSON (builtins.readFile ./themes.json);
   sel = themes.${cfg.theme};
 
-  # Better Blur DX (not in the distro repos) and the windows it force-blurs
-  betterBlur = "${
-    if nixos then "/run/current-system/sw/lib/qt-6" else "/usr/lib/qt6"
-  }/plugins/kwin/effects/plugins/better_blur_dx.so";
-  blurClasses = [ "chromium" "md.obsidian.Obsidian" "obsidian" ];
-  # translucent by themselves, but ask for no blur behind their headerbar
-  selfTranslucent = [ "com.mitchellh.ghostty" "io.github.lgse.Strata" ];
-  # the window opacity as a percentage, for KWin and Strata
+  # the window opacity as a percentage, for Strata
   opacityPercent = builtins.floor (sel.opacity * 100 + 0.5);
   allThemes = lib.attrValues themes;
   # every theme's (dark, light) pair of some kind, flattened
@@ -262,50 +255,6 @@ in
       ${hostBin "qdbus6"} org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
     '';
 
-  # Blur behind apps that cannot ask for it (Chromium, Electron): the Better
-  # Blur DX fork force-blurs them by window class, and a window rule makes
-  # them translucent so there is something to see through (text included, at
-  # the same 0.92 as the terminal). The fork replaces stock blur, so both
-  # are switched together, and only once its plugin is installed: build it
-  # from ../../kde/better-blur-dx (makepkg -si), and again after every KWin
-  # update.
-  home.activation.gruvboxForceBlur =
-    lib.hm.dag.entryAfter [ "writeBoundary" "gruvboxKwinRules" ] ''
-      if [ -f ${betterBlur} ]; then
-        kw() { run ${hostBin "kwriteconfig6"} --file "$1" --group "$2" --key "$3" "$4"; }
-        kw kwinrc Plugins blurEnabled false
-        kw kwinrc Plugins better_blur_dxEnabled true
-        e() { kw kwinrc Effect-better-blur-dx "$1" "$2"; }
-        e WindowClasses ${lib.escapeShellArg (lib.concatStringsSep "\n" (blurClasses ++ selfTranslucent))}
-        e BlurMatching true
-        e BlurNonMatching false
-        e CornerRadius 12
-
-        rid="5f0c2a8e-6b1d-4c39-9a57-2d7e4b8f1a63"
-        r() { kw kwinrulesrc "$rid" "$1" "$2"; }
-        r Description "Translucent over forced blur"
-        r wmclass ${lib.escapeShellArg "^(${lib.concatMapStringsSep "|" lib.escapeRegex blurClasses})$"}
-        r wmclassmatch 3
-        r types 1
-        r opacityactive 92
-        r opacityactiverule 2
-        r opacityinactive 92
-        r opacityinactiverule 2
-        cur="$(${hostBin "kreadconfig6"} --file kwinrulesrc --group General --key rules)"
-        case ",$cur," in
-          *",$rid,"*) ;;
-          *) kw kwinrulesrc General rules "''${cur:+$cur,}$rid" ;;
-        esac
-
-        for call in "unloadEffect blur" "loadEffect better_blur_dx" \
-                    "reconfigureEffect better_blur_dx"; do
-          run ${hostBin "qdbus6"} org.kde.KWin /Effects \
-            org.kde.kwin.Effects.''${call% *} "''${call#* }" >/dev/null 2>&1 || true
-        done
-        run ${hostBin "qdbus6"} org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
-      fi
-    '';
-
   # Obsidian is themed per vault. Copy (vaults are synced git repos, so no
   # store symlink) the shape snippet into every vault Obsidian knows and
   # enable it; the community theme still supplies the colors.
@@ -347,26 +296,6 @@ in
         run sed -i 's/^theme = "everforest"$/theme = "everforest-dark-soft"/' "$conf"
       fi
     '';
-
-  # A KWin update leaves the fork unloadable until it is rebuilt, and stock
-  # blur is switched off: load stock blur for that session instead.
-  systemd.user.services.blur-fallback = {
-    Unit = {
-      Description = "Load stock KWin blur if Better Blur DX did not load";
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.writeShellScript "blur-fallback" ''
-        fx() { ${hostBin "qdbus6"} org.kde.KWin /Effects "org.kde.kwin.Effects.$1" "$2"; }
-        sleep 10
-        if [ "$(fx isEffectLoaded better_blur_dx)" = false ]; then
-          fx loadEffect blur
-        fi
-      ''}";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
 
   # kde-gtk-config owns the mutable GTK configs (settings.ini, ~/.gtkrc-2.0,
   # xsettingsd.conf). Icons, cursors, and fonts are auto-synced into them
