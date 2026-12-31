@@ -75,8 +75,11 @@ keybind = ctrl+w>shift+l=resize_split:right,20
 # for terminal applications which need it, like claude
 keybind = ctrl+enter=unbind
 
-# Zed-style fluid cursor
+# Zed-style fluid cursor (off where dotfiles.ghostty.cursorAnimation = false)
 custom-shader = shaders/cursor-warp.glsl
+
+# This machine's overrides, written by home-manager/desktop/ghostty.nix
+config-file = ?~/.config/ghostty-host/config
 
 # SSH Compat
 shell-integration = detect

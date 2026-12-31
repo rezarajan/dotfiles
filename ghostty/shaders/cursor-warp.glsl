@@ -55,7 +55,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (dot(move, move) < 0.25) return;
 
     vec2 cells = abs(move) / size;
-    float base = (cells.x <= SHORT_CELLS && cells.y < 0.001) ? SHORT_LENGTH : LENGTH;
+    // Zed counts only same-line moves as short, but it retargets from where the
+    // cursor is drawn. This starts from the previous cell, so a slow spring on
+    // a held j/k jumps at every repeat: a single row is short too.
+    float base = (cells.x <= SHORT_CELLS && cells.y < 1.5) ? SHORT_LENGTH : LENGTH;
     vec2 heading = normalize(move / size);
 
     // corner order matches Zed's (its y points down), which breaks ties
