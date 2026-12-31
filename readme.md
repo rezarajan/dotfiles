@@ -24,6 +24,7 @@ and the configs, and the distro supplies the rest.
 | NixOS environments | `nixos/hosts/<env>/` | One directory per environment; each becomes a `nixosConfigurations` entry, the same on every machine |
 | install / switch / home | `nix run github:rezarajan/dotfiles` | A menu: install this or another machine, switch environment, or set up home |
 | home: **cascadura** | `home-manager switch --flake .#cascadura` | The CachyOS install: everything it had, from Nix |
+| home: **cascadura.laptop** | `home-manager switch --flake .#cascadura.laptop` | The same, tuned for battery: no Ghostty cursor animation |
 | home: **dev** | `home-manager switch --flake .#dev` | The dev environment alone, on any Linux with Nix |
 
 Every NixOS host shares:
@@ -49,7 +50,8 @@ home-manager/             the user environment
   platform.nix            dotfiles.platform = generic | nixos (who owns /usr/bin vs the system profile)
   home.nix                identity, session variables, KDE theme choice
   profiles/               dev (portable CLI) · desktop (config + theming) · personal · gui (NixOS only)
-  hosts/cascadura.nix     the standalone CachyOS host
+  hosts/<name>.nix        one standalone configuration each, `--flake .#<name>`:
+                          cascadura (CachyOS), cascadura.laptop (the same on battery)
   shell/                  fish (CachyOS fish config) + animated fastfetch greeting
   desktop/                KDE/GTK/Kvantum theming (generated, see CLAUDE.md), Hyprland, fonts, browser flags
   dotfiles/               zellij, yazi, zed
@@ -146,7 +148,7 @@ git -C /etc/nixos pull
 sudo nixos-rebuild switch
 ```
 
-On a machine that is not NixOS, the repo is cloned to `~/git/dotfiles` on first login. Optional, once installed:
+On a machine that is not NixOS, clone the repo to `~/git/dotfiles` yourself. Optional, once installed:
 let the TPM unlock the disk (`sudo systemd-cryptenroll --tpm2-device=auto
 /dev/disk/by-partlabel/disk-main-root`) and `sudo tailscale up`.
 

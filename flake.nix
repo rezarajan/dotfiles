@@ -100,6 +100,10 @@
       # (.gitignore): its hardware report and the environment it runs.
       machines = dirs ./nixos/machines;
 
+      homeFiles = lib.mapAttrs' (
+        file: _: lib.nameValuePair (lib.removeSuffix ".nix" file) (mkHome [ ./home-manager/hosts/${file} ])
+      ) (lib.filterAttrs (file: _: lib.hasSuffix ".nix" file) (builtins.readDir ./home-manager/hosts));
+
       mkSystem =
         modules:
         lib.nixosSystem {
@@ -123,12 +127,9 @@
         );
     in
     {
-      homeConfigurations = {
-        # This CachyOS machine: everything it had before the split. GUI apps
-        # and the desktop session come from the distro; nix supplies the dev
-        # toolchain, the CLI tools and every config/theme.
-        cascadura = mkHome [ ./home-manager/hosts/cascadura.nix ];
-
+      # Every file in home-manager/hosts/ is a configuration of the same name:
+      # hosts/cascadura.laptop.nix is `--flake .#cascadura.laptop`.
+      homeConfigurations = homeFiles // {
         # The portable development environment alone: CLI toolchain, shell,
         # editor. For any non-NixOS Linux box (a server, a container, WSL).
         dev = mkHome [ { dotfiles.profiles.dev.enable = true; } ];
